@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flashcards">
+<meta name="theme-color" content="#a29bfe">
+<title>Flashcard Fun 🃏</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;color:#2d2a4a;
+  background:linear-gradient(135deg,#a29bfe 0%,#fd79a8 55%,#ffeaa7 100%);
+  background-attachment:fixed;overflow-x:hidden;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bg span{position:absolute;bottom:-70px;opacity:.3;animation:floatUp linear infinite}
+@keyframes floatUp{to{transform:translateY(-120vh) rotate(360deg)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+#app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:16px 16px 70px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+h1,h2{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.top h1{font-size:1.8rem;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.top h2{font-size:1.25rem;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15);text-align:center;flex:1}
+.wiggle{display:inline-block;animation:wiggle 2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(14deg) scale(1.25)}}
+.sub{color:#fff;margin:0 0 16px;font-weight:600;text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.icon{background:#fff;border-radius:50%;width:44px;height:44px;font-size:1.3rem;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .15s}
+.icon:active{transform:scale(.9)}
+.btn{--c:#6c5ce7;--sh:#4834d4;background:var(--c);color:#fff;padding:14px 20px;border-radius:18px;font-weight:800;font-size:1.05rem;
+  box-shadow:0 5px 0 var(--sh);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
+.btn.green{--c:#00b894;--sh:#008a70}
+.btn.red{--c:#ff7675;--sh:#d63031}
+.btn.orange{--c:#ff9f43;--sh:#d9731a}
+.btn.ghost{--c:#fff;--sh:#d6d1ff;color:#6c5ce7}
+.btn.small{padding:9px 14px;font-size:.9rem;border-radius:14px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>.btn{flex:1;min-width:130px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.tile{background:#fff;border-radius:24px;padding:16px 14px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.1);
+  display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s;animation:tileIn .5s both}
+.tile:hover{transform:translateY(-4px) rotate(-1deg)}
+.tile:active{transform:scale(.96)}
+.tile .big{font-size:2.6rem;display:inline-block;transition:transform .3s}
+.tile:hover .big{transform:scale(1.25) rotate(10deg)}
+.tile b{font-size:1.02rem}
+.tile small{color:#7a76a0;font-weight:600}
+.tile.new{background:rgba(255,255,255,.45);border:3px dashed #fff;color:#fff;justify-content:center;font-weight:800}
+@keyframes tileIn{from{opacity:0;transform:translateY(20px) scale(.9)}}
+.bar{height:12px;background:#ece9ff;border-radius:99px;overflow:hidden;width:100%}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#55efc4,#00b894);border-radius:99px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.panel{background:#fff;border-radius:24px;padding:16px;margin:14px 0;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.panel h3{margin:0 0 8px}
+.status{display:grid;gap:6px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:.8rem;font-weight:700;padding:5px 9px;border-radius:99px;background:#f1efff;color:#6a64a0}
+.chip.m{background:#c8f7e4;color:#0a7a5c}
+.chip.l{background:#fff1c9;color:#a06a00}
+.chip.lock{background:#eee;color:#aaa}
+.chip.cur{outline:3px solid #6c5ce7}
+.tag{display:inline-block;background:rgba(255,255,255,.7);padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:800}
+.meter{margin:8px 0;color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.2);text-align:center}
+.meter small{display:block;margin-top:4px;font-size:.9rem}
+.hint{text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.card3d{height:min(52vh,330px);perspective:1200px;margin:14px 0;cursor:pointer}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.35,.5,1)}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;background:#fff;
+  box-shadow:0 10px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:10px}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#fffbe6,#ffe8f1)}
+.lbl{font-size:.9rem;font-weight:800;color:#8d89b3;letter-spacing:.04em}
+.txt{font-weight:800;line-height:1.15;word-break:break-word}
+.t1{font-size:2.4rem}.t1.md{font-size:1.9rem}.t1.sm{font-size:1.4rem}
+.seq{display:flex;flex-direction:column;align-items:center;gap:0;width:100%}
+.seqi{font-weight:800;font-size:1.05rem;color:#a6a2c8;line-height:1.2}
+.seqi.last{font-size:1.35rem;color:#2d2a4a}
+.arr{font-size:.8rem;color:#c9c5e6;line-height:1.1;font-weight:900}
+.blank{margin-top:2px;min-width:190px;padding:6px 18px;border:4px dashed #a29bfe;border-radius:18px;font-size:1.7rem;background:#f4f1ff;animation:blankPulse 1.6s ease-in-out infinite}
+@keyframes blankPulse{50%{transform:scale(1.06);background:#ebe6ff}}
+.t2{font-size:1.1rem;color:#8d89b3;font-weight:700;margin-top:6px}
+.tap{position:absolute;bottom:12px;font-size:.8rem;color:#b3b0d0;font-weight:700;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.cardIn{animation:cardIn .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes cardIn{from{transform:translateX(70px) scale(.85) rotate(5deg);opacity:0}}
+.pop{animation:pop .6s}
+@keyframes pop{30%{transform:scale(1.1) rotate(-3deg)}60%{transform:scale(.97) rotate(2deg)}}
+.shake{animation:shake .55s}
+@keyframes shake{20%{transform:translateX(-14px) rotate(-2deg)}40%{transform:translateX(14px) rotate(2deg)}60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
+.toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:#fff;color:#2d2a4a;font-weight:900;font-size:1.25rem;
+  padding:12px 22px;border-radius:99px;box-shadow:0 8px 0 rgba(0,0,0,.15);z-index:70;pointer-events:none;animation:toast 1.5s forwards;text-align:center;max-width:90vw}
+@keyframes toast{0%{transform:translate(-50%,30px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-30px);opacity:0}}
+.flame{display:inline-block;animation:flame .8s ease-in-out infinite alternate}
+@keyframes flame{to{transform:scale(1.25) rotate(8deg)}}
+.links{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px}
+.link{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;transition:all .3s}
+.link.ok{background:#00b894;transform:scale(1.05)}
+.link.now{background:#fff;color:#6c5ce7;animation:bob 1s ease-in-out infinite;box-shadow:0 0 0 3px #6c5ce7}
+.streakgo{width:100%;margin:6px 0 2px;animation:blankPulse 1.4s ease-in-out infinite}
+.modes{display:grid;gap:12px}
+.mode{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 6px 0 rgba(0,0,0,.1);transition:transform .12s,box-shadow .12s}
+.mode:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.1)}
+.mode .me{font-size:2.2rem;display:inline-block;transition:transform .3s}
+.mode:hover .me{transform:scale(1.2) rotate(-8deg)}
+.mode b{display:block;font-size:1.1rem}
+.mode small{display:block;color:#6f6a99;font-weight:600;line-height:1.3;margin-top:2px;font-size:.88rem}
+.mode.green{border-left:8px solid #00b894}.mode.blue{border-left:8px solid #6c5ce7}.mode.orange{border-left:8px solid #ff9f43}
+.modal ol,.modal ul{padding-left:20px;margin:8px 0;font-weight:600;line-height:1.45}
+.gloss{margin-top:10px;background:#fff3c4;color:#8a5a00;font-weight:800;font-size:.95rem;padding:6px 14px;border-radius:14px;line-height:1.3}
+.say{position:absolute;top:12px;right:14px;font-size:1.5rem;background:#f1efff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #d6d1ff;cursor:pointer;transition:transform .15s}
+.say:active{transform:scale(.88)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-weight:600}
+kbd{background:#f1efff;border:2px solid #d6d1ff;border-bottom-width:4px;border-radius:8px;padding:2px 10px;font:inherit;font-weight:800;color:#6c5ce7;text-align:center;min-width:44px}
+.overlay{position:fixed;inset:0;background:rgba(40,30,80,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#fff;border-radius:26px;max-width:480px;width:100%;max-height:90vh;overflow:auto;padding:20px;animation:pop .5s}
+.modal h3{margin:0 0 10px}
+.modal label{display:block;font-weight:800;margin:12px 0 4px}
+.modal input[type=text],.modal input[type=number],.modal textarea{width:100%;font:inherit;padding:10px 12px;border-radius:14px;border:2px solid #dcd8ff;background:#faf9ff}
+.modal textarea{min-height:150px;font-size:.9rem}
+.modal .small{color:#7a76a0;font-size:.85rem;font-weight:600;margin:4px 0}
+.end{text-align:center}
+.end .big{font-size:4.5rem;animation:pop 1s infinite}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}#bg{display:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="confetti"></canvas>
+<div id="app"></div>
+
+<script>
+/* ================= Built-in decks ================= */
+const STATES = "Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(",");
+
+const PRESIDENTS = ["George Washington","John Adams","Thomas Jefferson","James Madison","James Monroe","John Quincy Adams","Andrew Jackson","Martin Van Buren","William Henry Harrison","John Tyler","James K. Polk","Zachary Taylor","Millard Fillmore","Franklin Pierce","James Buchanan","Abraham Lincoln","Andrew Johnson","Ulysses S. Grant","Rutherford B. Hayes","James A. Garfield","Chester A. Arthur","Grover Cleveland","Benjamin Harrison","Grover Cleveland","William McKinley","Theodore Roosevelt","William Howard Taft","Woodrow Wilson","Warren G. Harding","Calvin Coolidge","Herbert Hoover","Franklin D. Roosevelt","Harry S. Truman","Dwight D. Eisenhower","John F. Kennedy","Lyndon B. Johnson","Richard Nixon","Gerald Ford","Jimmy Carter","Ronald Reagan","George H. W. Bush","Bill Clinton","George W. Bush","Barack Obama","Donald Trump","Joe Biden","Donald Trump"].map((n,i)=>(i+1)+". "+n);
+
+// English | Japanese (kana only) | romaji
+const JP = `👋 Hello|こんにちは|konnichiwa
+🌅 Good morning|おはよう|ohayou
+🌙 Good evening|こんばんは|konbanwa
+🙏 Thank you|ありがとう|arigatou
+✅ Yes|はい|hai
+🙅 No|いいえ|iie
+🎁 Please (here you go)|どうぞ|douzo
+🙇 Excuse me / sorry|すみません|sumimasen
+😢 I'm sorry|ごめんなさい|gomennasai
+👋 Goodbye|さようなら|sayounara
+🤗 See you!|またね|mata ne
+😴 Good night|おやすみ|oyasumi
+🍻 Cheers!|かんぱい|kanpai
+😋 Delicious|おいしい|oishii
+💧 Water|みず|mizu
+🍵 Tea|おちゃ|ocha
+🍚 Rice / meal|ごはん|gohan
+🐟 Fish|さかな|sakana
+🥩 Meat|にく|niku
+🥚 Egg|たまご|tamago
+🐱 Cat|ねこ|neko
+🐶 Dog|いぬ|inu
+⛰️ Mountain|やま|yama
+🏞️ River|かわ|kawa
+🌊 Sea|うみ|umi
+🌳 Tree|き|ki
+🌸 Flower|はな|hana
+☁️ Sky|そら|sora
+🌧️ Rain|あめ|ame
+📅 Tomorrow|あした|ashita
+☀️ Today|きょう|kyou
+🐘 Big|おおきい|ookii
+🐭 Small|ちいさい|chiisai
+🥰 Cute|かわいい|kawaii
+🎉 Fun|たのしい|tanoshii
+🧑‍🤝‍🧑 Friend|ともだち|tomodachi
+👩 Mom|おかあさん|okaasan
+👨 Dad|おとうさん|otousan
+💡 I understand|わかりました|wakarimashita
+🤷 I don't understand|わかりません|wakarimasen
+🆘 Help me!|たすけて|tasukete
+🚻 Where is the toilet?|トイレはどこですか|toire wa doko desu ka
+💴 How much is it?|いくらですか|ikura desu ka
+🤝 Nice to meet you|はじめまして|hajimemashite
+☕ Coffee|コーヒー|koohii
+🍺 Beer|ビール|biiru
+🍦 Ice cream|アイスクリーム|aisukuriimu
+🍕 Pizza|ピザ|piza
+📺 Television|テレビ|terebi
+🏨 Hotel|ホテル|hoteru
+🚕 Taxi|タクシー|takushii`.split("\n").map(l=>{const [e,j,r]=l.split("|");return [e,j+"\n"+r]});
+
+const JP_SENT = `🐶 The dog is cute.|いぬは かわいいです。|inu wa kawaii desu.|dog · [topic] · cute · is
+🐱 I like cats.|ねこが すきです。|neko ga suki desu.|cat · [subj] · liked · is
+🌊 The sea is blue.|うみは あおいです。|umi wa aoi desu.|sea · [topic] · blue · is
+☁️ The sky is blue.|そらは あおいです。|sora wa aoi desu.|sky · [topic] · blue · is
+🌸 The flower is cute.|はなは かわいいです。|hana wa kawaii desu.|flower · [topic] · cute · is
+🍵 I like tea.|おちゃが すきです。|ocha ga suki desu.|tea · [subj] · liked · is
+☕ I like coffee.|コーヒーが すきです。|koohii ga suki desu.|coffee · [subj] · liked · is
+🍕 The pizza is delicious.|ピザは おいしいです。|piza wa oishii desu.|pizza · [topic] · delicious · is
+🍚 The rice is delicious.|ごはんは おいしいです。|gohan wa oishii desu.|rice · [topic] · delicious · is
+🥩 The meat is delicious.|にくは おいしいです。|niku wa oishii desu.|meat · [topic] · delicious · is
+🐟 I like fish.|さかなが すきです。|sakana ga suki desu.|fish · [subj] · liked · is
+🥚 I like eggs.|たまごが すきです。|tamago ga suki desu.|egg · [subj] · liked · is
+🍦 I like ice cream.|アイスクリームが すきです。|aisukuriimu ga suki desu.|ice cream · [subj] · liked · is
+🌊 I like the sea.|うみが すきです。|umi ga suki desu.|sea · [subj] · liked · is
+⛰️ The mountain is big.|やまは おおきいです。|yama wa ookii desu.|mountain · [topic] · big · is
+🌳 The tree is big.|きは おおきいです。|ki wa ookii desu.|tree · [topic] · big · is
+🏞️ The river is small.|かわは ちいさいです。|kawa wa chiisai desu.|river · [topic] · small · is
+🐱 The cat is small.|ねこは ちいさいです。|neko wa chiisai desu.|cat · [topic] · small · is
+🐶 The dog is big.|いぬは おおきいです。|inu wa ookii desu.|dog · [topic] · big · is
+📺 The TV is big.|テレビは おおきいです。|terebi wa ookii desu.|TV · [topic] · big · is
+🏨 The hotel is small.|ホテルは ちいさいです。|hoteru wa chiisai desu.|hotel · [topic] · small · is
+🌧️ It's rainy today.|きょうは あめです。|kyou wa ame desu.|today · [topic] · rain · is
+☀️ Today is fun.|きょうは たのしいです。|kyou wa tanoshii desu.|today · [topic] · fun · is
+📅 Tomorrow will be fun.|あしたは たのしいです。|ashita wa tanoshii desu.|tomorrow · [topic] · fun · is
+🧑‍🤝‍🧑 My friend is fun.|ともだちは たのしいです。|tomodachi wa tanoshii desu.|friend · [topic] · fun · is
+👩 Mom is cute.|おかあさんは かわいいです。|okaasan wa kawaii desu.|mom · [topic] · cute · is
+👨 Dad likes beer.|おとうさんは ビールが すきです。|otousan wa biiru ga suki desu.|dad · [topic] · beer · [subj] · liked · is
+🐶 This is a dog.|これは いぬです。|kore wa inu desu.|this · [topic] · dog · is
+🥚 This is an egg.|これは たまごです。|kore wa tamago desu.|this · [topic] · egg · is
+🐱 Where is the cat?|ねこは どこですか。|neko wa doko desu ka.|cat · [topic] · where · is · [?]
+🐶 Where is the dog?|いぬは どこですか。|inu wa doko desu ka.|dog · [topic] · where · is · [?]
+🏨 Where is the hotel?|ホテルは どこですか。|hoteru wa doko desu ka.|hotel · [topic] · where · is · [?]
+🚕 Where is the taxi?|タクシーは どこですか。|takushii wa doko desu ka.|taxi · [topic] · where · is · [?]
+🍕 How much is the pizza?|ピザは いくらですか。|piza wa ikura desu ka.|pizza · [topic] · how much · is · [?]
+☕ How much is the coffee?|コーヒーは いくらですか。|koohii wa ikura desu ka.|coffee · [topic] · how much · is · [?]
+🍚 Is the rice delicious?|ごはんは おいしいですか。|gohan wa oishii desu ka.|rice · [topic] · delicious · is · [?]
+💧 Water, please.|みずを おねがいします。|mizu o onegaishimasu.|water · [obj] · please
+☕ Coffee, please.|コーヒーを おねがいします。|koohii o onegaishimasu.|coffee · [obj] · please
+🚕 A taxi, please.|タクシーを おねがいします。|takushii o onegaishimasu.|taxi · [obj] · please`.split("\n").map(l=>{const [e,j,r,g]=l.split("|");return [e,j+"\n"+r,g]});
+
+const BUILTIN = [
+  {id:"states", name:"US States A–Z", emoji:"🗽", ordered:true, items:STATES, builtin:true},
+  {id:"presidents", name:"US Presidents", emoji:"🏛️", ordered:true, items:PRESIDENTS, builtin:true},
+  {id:"japanese", name:"Japanese Basics", emoji:"🇯🇵", ordered:false, lang:"ja-JP", cards:JP, builtin:true,
+   note:"Kana only, no kanji. Tap ⇄ on the deck screen to flip direction (Japanese → English)."},
+  {id:"japanese-sentences", name:"Japanese Sentences", emoji:"🗾", ordered:false, lang:"ja-JP", cards:JP_SENT, builtin:true,
+   note:"Very short sentences using the Basics vocab. Kana only. The 🔍 line on the back is a word-by-word translation: [topic] = は (wa), [subj] = が (ga), [obj] = を (o), [?] = か (ka), and です (desu) = is. Tap ⇄ to go Japanese → English."}
+];
+
+/* ================= State & storage ================= */
+const LS = "flashcards.v1";
+const RUNUP = 3; // cards shown before the last N in a streak run, for context
+const defaults = () => ({v:1, custom:[], progress:{}, settings:{batch:5, mastery:3, streakN:5, sound:false, speak:true, b5:true, sp1:true}});
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS));
+    if(s && s.v===1){ s.settings = {...defaults().settings, ...s.settings};
+      if(!s.settings.b5){ if(s.settings.batch===3) s.settings.batch=5; s.settings.b5=true; }
+      if(!s.settings.sp1){ s.settings.speak=true; s.settings.sp1=true; } // one-time: auto-read on by default
+      s.custom ||= []; s.progress ||= {}; return s; }
+  }catch(e){}
+  return defaults();
+}
+let state = load();
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){ toast("⚠️ Couldn't save — export your progress!"); } }
+
+const allDecks = () => [...BUILTIN, ...state.custom];
+const deckById = id => allDecks().find(d=>d.id===id);
+const total = d => d.ordered ? d.items.length : d.cards.length;
+function P(d){
+  let p = state.progress[d.id];
+  if(!p){ p = state.progress[d.id] = {unlocked:Math.min(state.settings.batch,total(d)), start:0, cleared:false, done:false, reverse:false, best:0, cards:{}}; }
+  return p;
+}
+function C(d,i){ const p=P(d); return p.cards[i] || (p.cards[i]={s:0,ok:0,miss:0}); }
+const isMastered = (d,i)=>{ const c=P(d).cards[i]; return !!c && c.s>=state.settings.mastery; };
+function masteredCount(d){ let n=0; for(let i=0;i<P(d).unlocked;i++) if(isMastered(d,i)) n++; return n; }
+
+function cardsOf(d){
+  if(d.ordered) return d.items.map((it,i)=>({i, q:i?d.items[i-1]:"🏁 START", a:it, label:"What comes next?",
+    seq:[...(i<3?["🏁 START"]:[]), ...d.items.slice(Math.max(0,i-3),i)]}));
+  const rev = P(d).reverse;
+  return d.cards.map(([f,b,g],i)=>{
+    const c = rev ? {i,q:b,a:f,label:"Recall it 🤔"} : {i,q:f,a:b,label:"Recall it 🤔"};
+    if(g) c.gloss=g;
+    if(d.lang){ c.sayOn = rev?"front":"back"; c.say = (rev?c.q:c.a).split("\n")[0]; c.lang=d.lang; }
+    return c;
+  });
+}
+
+// Unlock next batch when everything unlocked is mastered (and, for ordered decks, the streak run was cleared)
+function checkProgress(d){
+  const p=P(d), t=total(d); let msg=null, allM=true;
+  for(let i=0;i<p.unlocked;i++) if(!isMastered(d,i)){ allM=false; break; }
+  if(allM && (!d.ordered || p.cleared)){
+    if(p.unlocked<t){
+      const old=p.unlocked; p.unlocked=Math.min(t, old+state.settings.batch); p.start=old; p.cleared=false;
+      msg={type:"unlock", n:p.unlocked-old};
+    } else if(!p.done){ p.done=true; msg={type:"done"}; }
+  }
+  save(); return msg;
+}
+function celebrate(msg){
+  if(!msg) return;
+  if(msg.type==="unlock"){ setTimeout(()=>{toast(`🔓 ${msg.n} new card${msg.n>1?"s":""} unlocked!`);confetti(110);sfx("win");},500); }
+  else { setTimeout(()=>{toast("🏆 DECK MASTERED! 🏆");confetti(260);sfx("win");},500); }
+}
+
+/* ================= Mode explainers ================= */
+const MODE_INFO = {
+  study: {emoji:"📖", name:"Study", short:()=>"Look through your unlocked cards in order, no pressure. Nothing is scored.",
+    long:()=>`<p>A calm way to <b>look and learn</b> — no scoring, nothing to lose.</p>
+      <ul><li>Tap a card to flip it and see the answer.</li><li>Use ◀ ▶ to move through your <b>unlocked</b> cards in order.</li><li>On ordered decks you also see the whole chain so far.</li></ul>
+      <p>Good for a first look at new cards before you practice them.</p>`},
+  practice: {emoji:"🎯", name:"Practice", short:()=>`Cards come up in random order. Get one right ${state.settings.mastery} times in a row to master it.`,
+    long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
+      <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
+      <ul><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li></ul>`},
+  streak: {emoji:"🔥", name:"Streak run", short:()=>`Recite the chain in order. Get the last ${state.settings.streakN} right in a row to clear it and unlock more cards. A miss only rewinds you ${state.settings.streakN} cards.`,
+    long:()=>`<p>For <b>ordered decks</b>: practice the order itself, like saying the states or presidents in a row.</p>
+      <ol><li>The run starts a few cards before the <b>last ${state.settings.streakN}</b> cards you've unlocked, so you have context.</li><li>Each card shows the last 3 items and a blank. Fill it in out loud, flip, then mark it.</li><li>Get the <b>last ${state.settings.streakN} cards in a row</b> right to clear the run.</li></ol>
+      <ul><li>A ❌ resets your streak and <b>rewinds you ${state.settings.streakN} cards</b> before the one you missed, not all the way to the start.</li><li>Your <b>🏅 best streak</b> is saved for each deck. Go longer than ${state.settings.streakN} to set records!</li><li>Clearing it is the second step to unlock the next cards (the first is mastering them in Practice 🎯).</li><li>You can change the number in ⚙️ Settings.</li></ul>`}
+};
+const KEYS = {
+  study:[["Space","Flip the card"],["→","Next card"],["←","Previous card"]],
+  practice:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]],
+  streak:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]]
+};
+function keysHTML(mode){
+  return `<h4 style="margin:14px 0 6px">⌨️ Keyboard shortcuts</h4><div class="keys">${KEYS[mode].map(([k,v])=>`<kbd>${k}</kbd><span>${v}</span>`).join("")}<kbd>Esc</kbd><span>Close pop-ups</span></div>`;
+}
+function showInfo(mode){ const m=MODE_INFO[mode]; const o=modal(`<h3>${m.emoji} ${m.name}</h3>${m.long()}${keysHTML(mode)}<div class="row" style="margin-top:14px"><button class="btn green" id="infoOk">Got it 👍</button></div>`); o.querySelector("#infoOk").onclick=()=>o.remove(); }
+function autoInfo(mode){ const seen=state.settings.seen||(state.settings.seen={}); if(!seen[mode]){ seen[mode]=true; save(); showInfo(mode); } }
+function bindInfo(mode){ const b=app.querySelector("[data-info]"); if(b) b.onclick=()=>showInfo(mode); autoInfo(mode); }
+
+/* ================= Helpers ================= */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CHEERS = ["Nice! 🎉","Yes! 🙌","Boom! 💥","Nailed it! 🎯","Wow! 🤩","Brilliant! 🌟","Smooth! 😎","You got it! 💪"];
+const OOPS = ["Almost! 🫶","Next time! 💫","Keep going! 🌱","You'll get it! 🤗"];
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),1500);
+}
+function txt(s,big=true){
+  const [first,...rest]=String(s).split("\n");
+  const sz = first.length>28?"sm":first.length>14?"md":"";
+  return `<div class="txt t1 ${sz}">${esc(first)}</div>`+rest.map(r=>`<div class="t2">${esc(r)}</div>`).join("");
+}
+const sayBtn = t => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t)" data-t="${esc(t)}">🔊</span>`;
+let curSay=null, warnedVoice=false;
+function speak(t){
+  if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return; }
+  const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; u.rate=.85;
+  const voices=syn.getVoices(), v=voices.find(v=>(v.lang||"").replace("_","-").toLowerCase().startsWith("ja"));
+  if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No Japanese voice found on this device"); }
+  syn.cancel(); syn.speak(u);
+}
+function autoSay(){
+  if(!state.settings.speak||!curSay||!curSay.say) return;
+  if((scr.flipped?"back":"front")===curSay.sayOn) speak(curSay.say);
+}
+function cardHTML(c, anim="cardIn", flipped=false){
+  curSay=c;
+  return `<div class="card3d ${anim}"><div class="card ${flipped?"flipped":""}" id="card">
+    <div class="face">${c.say&&c.sayOn==="front"?sayBtn(c.say):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}<div class="tap">tap to flip 👆</div></div>
+    <div class="face back">${c.say&&c.sayOn==="back"?sayBtn(c.say):""}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
+}
+function seqHTML(seq){
+  return `<div class="seq">${seq.map((x,k)=>`<div class="seqi ${k===seq.length-1?"last":""}">${esc(x)}</div><div class="arr">↓</div>`).join("")}<div class="blank">❓</div></div>`;
+}
+let flipHook=null;
+function flipCard(){
+  const el=$("#card"); if(!el||scr.busy) return;
+  el.classList.toggle("flipped"); scr.flipped=el.classList.contains("flipped"); sfx("flip");
+  flipHook && flipHook(scr.flipped); autoSay();
+}
+function topbar(d,title,mode){ return `<header class="top"><button class="icon" data-back>←</button><h2>${d.emoji} ${title}</h2>${mode?`<button class="icon" data-info title="How does this work?">❓</button>`:`<span style="width:44px"></span>`}</header>`; }
+function bindBack(d){ const b=app.querySelector("[data-back]"); if(b) b.onclick=()=>go("deck",{deckId:d.id}); }
+
+/* ================= Fun: background, confetti, sound ================= */
+(function bg(){
+  const E=["⭐","✨","🌈","🎈","💖","🍀","🦄","🌟","🍭","🎵","🪁","🐝"], el=$("#bg");
+  for(let i=0;i<14;i++){
+    const s=document.createElement("span"); s.textContent=E[i%E.length];
+    s.style.left=Math.random()*100+"%"; s.style.fontSize=(20+Math.random()*28)+"px";
+    s.style.animationDuration=(18+Math.random()*22)+"s"; s.style.animationDelay=(-Math.random()*30)+"s";
+    el.appendChild(s);
+  }
+})();
+const cv=$("#confetti"), cx=cv.getContext("2d"); let parts=[], running=false;
+function fit(){ cv.width=innerWidth; cv.height=innerHeight; } addEventListener("resize",fit); fit();
+const COLORS=["#ff7675","#fdcb6e","#55efc4","#74b9ff","#a29bfe","#fd79a8"], EMO=["🎉","⭐","✨","💖","🌟","🎊"];
+function confetti(n=70){
+  if(reduced) return;
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*140,y:innerHeight*.55,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,
+    r:Math.random()*6,vr:(Math.random()-.5)*.4,s:6+Math.random()*8,c:COLORS[i%6],e:Math.random()<.25?EMO[i%6]:null,life:0});
+  if(!running){ running=true; requestAnimationFrame(tick); }
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.y<innerHeight+40&&p.life<260);
+  for(const p of parts){
+    p.vy+=.35; p.x+=p.vx; p.y+=p.vy; p.vx*=.99; p.r+=p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r);
+    if(p.e){ cx.font=(p.s*2)+"px serif"; cx.fillText(p.e,0,0); } else { cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); }
+    cx.restore();
+  }
+  if(parts.length) requestAnimationFrame(tick); else { running=false; cx.clearRect(0,0,cv.width,cv.height); }
+}
+let ac;
+function tone(f,t=.12,type="sine",when=0,vol=.14){
+  if(!state.settings.sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(), g=ac.createGain(), s=ac.currentTime+when;
+    o.type=type; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(vol,s); g.gain.exponentialRampToValueAtTime(.001,s+t); o.start(s); o.stop(s+t);
+  }catch(e){}
+}
+function sfx(k){
+  if(k==="flip") tone(520,.06,"triangle");
+  if(k==="good"){ tone(660,.1,"triangle"); tone(880,.14,"triangle",.09); }
+  if(k==="bad"){ tone(260,.16,"sawtooth",0,.08); tone(190,.22,"sawtooth",.12,.08); }
+  if(k==="win") [523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",i*.1));
+}
+
+/* ================= Router ================= */
+const app=$("#app");
+let scr={name:"home"};
+function go(name,extra={}){ scr={name,...extra}; flipHook=null; render(); window.scrollTo(0,0); }
+function render(){
+  ({home:renderHome,deck:renderDeck,study:renderStudy,practice:renderPractice,streak:renderStreak})[scr.name]();
+}
+
+/* ================= Home ================= */
+function renderHome(){
+  const tiles = allDecks().map((d,k)=>{
+    const p=P(d), t=total(d), m=masteredCount(d);
+    return `<button class="tile" data-id="${d.id}" style="animation-delay:${k*70}ms">
+      <span class="big">${esc(d.emoji)}</span><b>${esc(d.name)}</b>
+      <small>${d.ordered?"🔢 In order":"🔀 Shuffled"} · ${t} cards</small>
+      <div class="bar"><i style="width:${m/t*100}%"></i></div>
+      <small>${p.done?"🏆 Mastered!":`🌱 ${m} mastered · 🔓 ${p.unlocked}/${t}`}</small></button>`;
+  }).join("");
+  app.innerHTML = `<header class="top"><h1>🃏 Flashcard Fun <span class="wiggle">✨</span></h1><button class="icon" id="gear">⚙️</button></header>
+    <p class="sub">Small steps, big memory 🧠</p>
+    <div class="grid">${tiles}<button class="tile new" id="newDeck"><span class="big">➕</span>New deck</button></div>`;
+  app.querySelectorAll(".tile[data-id]").forEach(b=>b.onclick=()=>go("deck",{deckId:b.dataset.id}));
+  $("#newDeck").onclick=newDeckModal; $("#gear").onclick=settingsModal;
+}
+
+/* ================= Deck screen ================= */
+function renderDeck(){
+  const d=deckById(scr.deckId), p=P(d), t=total(d), m=masteredCount(d), cs=cardsOf(d);
+  const chips = cs.map((c,i)=>{
+    if(i>=p.unlocked) return `<span class="chip lock">🔒</span>`;
+    const label = esc((d.ordered?c.a:c.q).split("\n")[0]);
+    return `<span class="chip ${isMastered(d,i)?"m":"l"}">${isMastered(d,i)?"✅":"🌱"} ${label}</span>`;
+  }).join("");
+  const rest=t-p.unlocked;
+  let next;
+  if(p.done) next="🏆 You've mastered this whole deck! Keep practicing to stay sharp.";
+  else if(d.ordered && m===p.unlocked && !p.cleared) next="🔥 Cards are mastered — now clear a Streak run to unlock more!";
+  else if(m<p.unlocked) next=`🎯 Master ${p.unlocked-m} more card${p.unlocked-m>1?"s":""} to ${d.ordered?"get to the streak run":"unlock more"}.`;
+  else next="✨ Ready!";
+  app.innerHTML = `${topbar(d,esc(d.name))}
+    <div class="panel">
+      <span class="tag">${d.ordered?"🔢 Ordered deck":"🔀 Shuffled deck"}</span>
+      <div class="status" style="margin-top:10px">
+        <div>🌱 Practice: <b>${m}/${p.unlocked}</b> mastered <span style="font-weight:600;color:#8d89b3">(${state.settings.mastery} right in a row)</span></div>
+        ${d.ordered?`<div>🔥 Streak run: <b>${p.cleared?"cleared ✅":"not yet"}</b> <span style="font-weight:600;color:#8d89b3">· 🏅 best streak ${p.best||0}</span></div>`:""}
+        <div>${rest>0?`🔒 ${rest} card${rest>1?"s":""} waiting`:`🎊 All ${t} cards unlocked`}</div>
+      </div>
+      <div class="bar" style="margin-top:12px"><i style="width:${m/t*100}%"></i></div>
+      <p style="margin:12px 0 0;font-weight:700">${next}</p>
+      ${d.note?`<p class="small" style="color:#7a76a0;font-weight:600">${esc(d.note)}</p>`:""}
+    </div>
+    <div class="modes">
+      <button class="mode blue" id="bStudy"><span class="me">📖</span><span><b>Study</b><small>${MODE_INFO.study.short()}</small></span></button>
+      <button class="mode green" id="bPractice"><span class="me">🎯</span><span><b>Practice</b><small>${MODE_INFO.practice.short()}</small></span></button>
+      ${d.ordered?`<button class="mode orange" id="bStreak"><span class="me">🔥</span><span><b>Streak run</b><small>${MODE_INFO.streak.short()}</small></span></button>`:""}
+    </div>
+    <div class="panel"><h3>Cards</h3><div class="chips">${chips}</div></div>
+    <div class="row">
+      ${!d.ordered?`<button class="btn ghost small" id="bRev">⇄ Direction: ${p.reverse?"back → front":"front → back"}</button>`:""}
+      ${d.lang?`<button class="btn ghost small" id="bSpeak">🗣️ Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}
+      <button class="btn ghost small" id="bSet">🎚️ Set my progress</button>
+      <button class="btn ghost small" id="bReset">♻️ Reset progress</button>
+      ${d.builtin?"":`<button class="btn red small" id="bDel">🗑️ Delete deck</button>`}
+      <button class="btn ghost small" id="bHome">🏠 Home</button>
+    </div>`;
+  $("#bStudy").onclick=()=>go("study",{deckId:d.id,i:0});
+  $("#bPractice").onclick=()=>go("practice",{deckId:d.id,sessionStreak:0});
+  if(d.ordered) $("#bStreak").onclick=()=>startStreak(d);
+  if(!d.ordered) $("#bRev").onclick=()=>{ p.reverse=!p.reverse; save(); renderDeck(); };
+  if(d.lang) $("#bSpeak").onclick=()=>{ state.settings.speak=!state.settings.speak; save(); renderDeck(); if(state.settings.speak) toast("🗣️ Will read Japanese aloud"); };
+  $("#bSet").onclick=()=>setProgressModal(d);
+  $("#bReset").onclick=()=>{ if(confirm("Reset all progress for this deck?")){ delete state.progress[d.id]; save(); renderDeck(); toast("♻️ Fresh start!"); } };
+  if(!d.builtin) $("#bDel").onclick=()=>{ if(confirm(`Delete "${d.name}" for good?`)){ state.custom=state.custom.filter(x=>x.id!==d.id); delete state.progress[d.id]; save(); go("home"); } };
+  $("#bHome").onclick=()=>go("home");
+  app.querySelector("[data-back]").onclick=()=>go("home");
+}
+
+/* ================= Study (in order, unlocked cards) ================= */
+function renderStudy(){
+  const d=deckById(scr.deckId), p=P(d), cs=cardsOf(d).slice(0,p.unlocked);
+  scr.i=Math.max(0,Math.min(scr.i||0,cs.length-1));
+  const c=cs[scr.i];
+  const chain = d.ordered ? `<div class="panel"><h3>⛓️ The chain so far</h3><div class="chips">${cs.map((x,i)=>`<span class="chip ${i===scr.i?"cur":""}">${esc(x.a)}</span>`).join("")}</div></div>` : "";
+  app.innerHTML = `${topbar(d,"Study","study")}
+    <div class="meter"><small>Card ${scr.i+1} of ${cs.length}</small></div>
+    <div id="stage">${cardHTML(c,scr.anim||"cardIn")}</div>
+    <div class="row"><button class="btn ghost" id="prev" ${scr.i===0?"disabled":""}>◀ Back</button>
+      <button class="btn" id="next" ${scr.i===cs.length-1?"disabled":""}>Next ▶</button></div>${chain}`;
+  scr.flipped=false; bindBack(d); bindInfo("study"); $("#card").onclick=flipCard; autoSay();
+  $("#prev").onclick=()=>{scr.i--;scr.anim="cardIn";renderStudy();};
+  $("#next").onclick=()=>{scr.i++;scr.anim="cardIn";renderStudy();};
+}
+
+/* ================= Practice (random, mastery) ================= */
+function pickCard(d,avoid){
+  const p=P(d), unl=[...Array(p.unlocked).keys()];
+  const learn=unl.filter(i=>!isMastered(d,i)), mast=unl.filter(i=>isMastered(d,i));
+  let pool = learn.length && (!mast.length || Math.random()<.8) ? learn : (mast.length?mast:learn);
+  let f=pool.filter(i=>i!==avoid);
+  if(!f.length) f=unl.filter(i=>i!==avoid);
+  if(!f.length) f=[avoid];
+  return pick(f);
+}
+const streakReady = d => d.ordered && !P(d).cleared && masteredCount(d)===P(d).unlocked;
+function renderPractice(){
+  const d=deckById(scr.deckId), p=P(d);
+  if(scr.cur==null){ scr.cur=pickCard(d,scr.last); scr.flipped=false; }
+  const c=cardsOf(d)[scr.cur], m=masteredCount(d);
+  app.innerHTML = `${topbar(d,"Practice","practice")}
+    <div class="meter"><div class="bar"><i style="width:${m/p.unlocked*100}%"></i></div>
+      <small>${m}/${p.unlocked} mastered in this set${scr.sessionStreak>1?` · <span class="flame">🔥</span> ${scr.sessionStreak}`:""}</small></div>
+    ${streakReady(d)?`<button class="btn orange streakgo" id="goStreak">🔥 All mastered! Start your Streak run →</button>`:""}
+    <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>`;
+  const gs=$("#goStreak"); if(gs) gs.onclick=()=>startStreak(d);
+  bindBack(d); bindInfo("practice"); $("#card").onclick=flipCard; autoSay();
+  flipHook=practiceActions; practiceActions();
+}
+function practiceActions(){
+  const a=$("#actions");
+  if(!scr.flipped){ a.innerHTML=`<p class="hint">Think of the answer, then tap the card 👆</p>`; return; }
+  a.innerHTML=`<div class="row"><button class="btn red" id="miss">❌ Missed</button><button class="btn green" id="got">✅ Got it!</button></div>`;
+  $("#miss").onclick=()=>practiceAnswer(false); $("#got").onclick=()=>practiceAnswer(true);
+}
+function practiceAnswer(ok){
+  if(scr.busy||!scr.flipped) return; scr.busy=true;
+  const d=deckById(scr.deckId), c=C(d,scr.cur), was=c.s>=state.settings.mastery;
+  if(ok){ c.s++; c.ok++; scr.sessionStreak=(scr.sessionStreak||0)+1; } else { c.s=0; c.miss++; scr.sessionStreak=0; }
+  const nowM=c.s>=state.settings.mastery, msg=checkProgress(d);
+  $(".card3d").classList.add(ok?"pop":"shake"); sfx(ok?"good":"bad");
+  const ready=streakReady(d);
+  toast(ok ? (!was&&nowM ? (ready?"🔥 All mastered! Streak run time!":"⭐ Mastered!") : pick(CHEERS)) : pick(OOPS));
+  if(ok&&!was&&nowM) confetti(50);
+  if(ok&&scr.sessionStreak%5===0){ setTimeout(()=>{toast(`🔥 ${scr.sessionStreak} in a row!`);confetti(60);},700); }
+  celebrate(msg);
+  setTimeout(()=>{ scr.last=scr.cur; scr.cur=null; scr.busy=false; renderPractice(); }, ok?800:1200);
+}
+
+/* ================= Streak run (ordered decks) ================= */
+function startStreak(d){
+  const u=P(d).unlocked, N=state.settings.streakN, from=Math.max(0,u-N-RUNUP);
+  go("streak",{deckId:d.id,from,idx:from,to:u,streak:0,best:P(d).best||0,misses:0,finished:false});
+}
+function renderStreak(){
+  const d=deckById(scr.deckId), N=state.settings.streakN, need=Math.min(N,scr.to);
+  if(scr.finished){
+    app.innerHTML=`${topbar(d,"Streak run")}<div class="panel end"><div class="big">🎉</div><h2 style="color:#2d2a4a;text-shadow:none">Run cleared!</h2>
+      <p style="font-weight:700">${need} in a row ${scr.misses===0?"with no slip-ups! 🤯":`after ${scr.misses} slip-up${scr.misses>1?"s":""} 💪`}</p>
+      <p style="font-weight:700">🏅 Best streak: ${P(d).best}${scr.newRecord?" — new record!":""}</p>
+      <p style="font-weight:700">${scr.unlockMsg||""}</p></div>
+      <div class="row"><button class="btn ghost" id="again">🔁 Run again</button><button class="btn green" id="done">✅ Back to deck</button></div>`;
+    bindBack(d); $("#again").onclick=()=>startStreak(d); $("#done").onclick=()=>go("deck",{deckId:d.id});
+    return;
+  }
+  const c=cardsOf(d)[scr.idx], span=scr.to-scr.from;
+  app.innerHTML=`${topbar(d,"Streak run","streak")}
+    <div class="meter"><span class="flame">🔥</span> ${scr.streak} in a row · 🏅 best ${Math.max(scr.best,P(d).best||0)}
+      <div class="bar" style="margin-top:8px"><i style="width:${(scr.idx-scr.from)/span*100}%"></i></div>
+      <small>Get the last ${need} in a row to clear it. A miss rewinds you ${N} cards.</small></div>
+    <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>`;
+  bindBack(d); bindInfo("streak"); $("#card").onclick=flipCard; flipHook=streakActions; streakActions();
+}
+function streakActions(){
+  const a=$("#actions");
+  if(!scr.flipped){ a.innerHTML=`<p class="hint">Say it out loud, then tap the card 👆</p>`; return; }
+  a.innerHTML=`<div class="row"><button class="btn red" id="miss">❌ Missed</button><button class="btn green" id="got">✅ Got it!</button></div>`;
+  $("#miss").onclick=()=>streakAnswer(false); $("#got").onclick=()=>streakAnswer(true);
+}
+function streakAnswer(ok){
+  if(scr.busy||!scr.flipped) return; scr.busy=true;
+  const d=deckById(scr.deckId), p=P(d), N=state.settings.streakN, need=Math.min(N,scr.to);
+  $(".card3d").classList.add(ok?"pop":"shake"); sfx(ok?"good":"bad");
+  if(ok){
+    scr.streak++; scr.idx++;
+    let rec=false;
+    if(scr.streak>(p.best||0)){ if((p.best||0)>0 && scr.streak>=3 && !scr.recToast){ rec=true; } p.best=scr.streak; scr.newRecord=true; save(); }
+    if(scr.idx>=scr.to && scr.streak>=need){
+      p.cleared=true; const msg=checkProgress(d);
+      scr.unlockMsg = msg ? (msg.type==="unlock"?`🔓 ${msg.n} new card${msg.n>1?"s":""} unlocked!`:"🏆 Deck mastered!") : (masteredCount(d)<p.unlocked?"🎯 Now master the rest in Practice to unlock more.":"");
+      toast("🔥 Run cleared!"); confetti(160); sfx("win");
+      setTimeout(()=>{ scr.finished=true; scr.busy=false; renderStreak(); },900);
+      return;
+    }
+    if(rec){ scr.recToast=true; toast(`🏅 New record: ${scr.streak}!`); confetti(40); }
+    else toast(scr.streak>=3?`🔥 ${scr.streak} in a row!`:pick(CHEERS));
+  } else {
+    const back=Math.max(0,scr.idx-N); scr.misses++; scr.streak=0; scr.idx=back; scr.recToast=false;
+    toast(`💥 Streak broken! Back ${scr.idx===0?"to the start":N+" cards"}`);
+  }
+  setTimeout(()=>{ scr.flipped=false; scr.busy=false; renderStreak(); }, ok?750:1300);
+}
+
+/* ================= Modals ================= */
+function modal(html){
+  const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="modal">${html}</div>`;
+  document.body.appendChild(o); o.addEventListener("click",e=>{ if(e.target===o) o.remove(); });
+  return o;
+}
+const modalOpen=()=>!!document.querySelector(".overlay");
+
+function settingsModal(){
+  const s=state.settings;
+  const o=modal(`<h3>⚙️ Settings</h3>
+    <label>🔓 New cards unlocked at a time</label><input type="number" id="sBatch" min="1" max="10" value="${s.batch}">
+    <div class="small">Applies the next time cards unlock. Small batches = less overwhelm.</div>
+    <label>⭐ Mastered after this many right in a row</label><input type="number" id="sMast" min="1" max="10" value="${s.mastery}">
+    <label>🔥 Streak run: last N cards in a row to clear</label><input type="number" id="sStreak" min="1" max="20" value="${s.streakN}">
+    <div class="small">Also how far a miss rewinds you. Your best streak is saved separately.</div>
+    <label><input type="checkbox" id="sSpeak" ${s.speak?"checked":""}> 🗣️ Read Japanese aloud automatically</label>
+    <label><input type="checkbox" id="sSound" ${s.sound?"checked":""}> 🔊 Sound effects</label>
+    <div class="row" style="margin-top:16px"><button class="btn ghost small" id="mExp">📤 Export progress</button><button class="btn ghost small" id="mImp">📥 Import progress</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn green" id="mClose">Done</button></div>`);
+  const num=(el,key)=>el.onchange=()=>{ s[key]=Math.max(1,Math.min(+el.max||10,parseInt(el.value)||s[key])); el.value=s[key]; save(); };
+  num(o.querySelector("#sBatch"),"batch"); num(o.querySelector("#sStreak"),"streakN"); num(o.querySelector("#sMast"),"mastery");
+  o.querySelector("#sSpeak").onchange=e=>{ s.speak=e.target.checked; save(); };
+  o.querySelector("#sSound").onchange=e=>{ s.sound=e.target.checked; save(); sfx("good"); };
+  o.querySelector("#mClose").onclick=()=>{ o.remove(); render(); };
+  o.querySelector("#mExp").onclick=()=>{ o.remove(); exportModal(); };
+  o.querySelector("#mImp").onclick=()=>{ o.remove(); importModal(); };
+}
+
+function setProgressModal(d){
+  const t=total(d), cs=cardsOf(d), B=state.settings.batch, M=state.settings.mastery;
+  const lab=i=>{ const x=(d.ordered?cs[i].a:cs[i].q).split("\n")[0]; return /^\d+\./.test(x)?x:`${i+1}. ${x}`; };
+  const o=modal(`<h3>🎚️ Set my progress</h3>
+    <div class="small">Lost your progress? Pick the last card you know well. Everything up to and including it is marked <b>mastered ⭐</b>, and the next ${B} cards unlock for you to learn.</div>
+    <label>I know everything up to and including…</label>
+    <select id="spSel" style="width:100%;font:inherit;padding:10px 12px;border-radius:14px;border:2px solid #dcd8ff;background:#faf9ff">
+      <option value="-1">Nothing yet (start fresh)</option>
+      ${cs.map((_,i)=>`<option value="${i}">${esc(lab(i))}</option>`).join("")}
+    </select>
+    <p id="spPrev" style="font-weight:700"></p>
+    <div class="small">⚠️ This replaces the current progress for this deck.</div>
+    <div class="row" style="margin-top:12px"><button class="btn green small" id="spGo">✅ Apply</button><button class="btn ghost small" id="spX">Cancel</button></div>`);
+  const sel=o.querySelector("#spSel"), prev=o.querySelector("#spPrev");
+  const calc=()=>{ const k=+sel.value, unl=k<0?Math.min(B,t):Math.min(t,k+1+B); return {k,unl}; };
+  const upd=()=>{ const {k,unl}=calc();
+    prev.textContent = k<0 ? `Starts fresh with the first ${unl} cards.` : k>=t-1 ? `All ${t} cards marked mastered 🏆` : `⭐ ${k+1} mastered · 🔓 ${unl-(k+1)} new cards to learn · 🔒 ${t-unl} still locked`; };
+  sel.onchange=upd; upd();
+  o.querySelector("#spX").onclick=()=>o.remove();
+  o.querySelector("#spGo").onclick=()=>{
+    const {k,unl}=calc(), prevBest=(state.progress[d.id]||{}).best||0;
+    delete state.progress[d.id]; const p=P(d); p.best=prevBest;
+    if(k>=0){
+      for(let i=0;i<=k;i++) p.cards[i]={s:M,ok:M,miss:0};
+      p.unlocked=unl; p.start=k+1; p.cleared=false;
+      if(k>=t-1){ p.unlocked=t; p.start=0; p.cleared=true; p.done=true; }
+    }
+    save(); o.remove(); renderDeck(); toast(k<0?"♻️ Fresh start!":"🎚️ Progress set!");
+  };
+}
+
+function exportModal(){
+  const json=JSON.stringify(state,null,1);
+  const o=modal(`<h3>📤 Export progress</h3>
+    <div class="small">Includes your progress, settings and custom decks. Save the file, or copy the text and paste it on your other device.</div>
+    <textarea id="exTxt" readonly></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn small" id="exDl">💾 Download file</button><button class="btn small ghost" id="exCp">📋 Copy</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost small" id="exX">Close</button></div>`);
+  const ta=o.querySelector("#exTxt"); ta.value=json;
+  o.querySelector("#exDl").onclick=()=>{
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));
+    a.download=`flashcards-progress-${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+  };
+  o.querySelector("#exCp").onclick=async()=>{
+    try{ await navigator.clipboard.writeText(json); }catch(e){ ta.select(); document.execCommand("copy"); }
+    toast("📋 Copied!");
+  };
+  o.querySelector("#exX").onclick=()=>o.remove();
+}
+
+function importModal(){
+  const o=modal(`<h3>📥 Import progress</h3>
+    <div class="small">⚠️ This replaces everything on this device with the imported data.</div>
+    <label>Choose a file</label><input type="file" id="imFile" accept=".json,application/json">
+    <label>…or paste the text</label><textarea id="imTxt" placeholder="Paste exported JSON here"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn green small" id="imGo">📥 Import</button><button class="btn ghost small" id="imX">Cancel</button></div>`);
+  o.querySelector("#imFile").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>o.querySelector("#imTxt").value=r.result; r.readAsText(f); };
+  o.querySelector("#imX").onclick=()=>o.remove();
+  o.querySelector("#imGo").onclick=()=>{
+    try{
+      const s=JSON.parse(o.querySelector("#imTxt").value);
+      if(!s||s.v!==1||typeof s.progress!=="object"||!Array.isArray(s.custom)) throw new Error("bad");
+      if(!confirm("Replace all progress on this device with the imported data?")) return;
+      state=s; state.settings={...defaults().settings,...state.settings}; save(); o.remove(); go("home"); toast("📥 Imported! 🎉");
+    }catch(e){ toast("😕 That doesn't look like an export"); }
+  };
+}
+
+function newDeckModal(){
+  const o=modal(`<h3>➕ New deck</h3>
+    <label>Name</label><input type="text" id="ndName" placeholder="e.g. Planets" maxlength="40">
+    <label>Emoji</label><input type="text" id="ndEmoji" value="📚" maxlength="4">
+    <label>Type</label>
+    <label style="font-weight:600;margin:4px 0"><input type="radio" name="ndType" value="ordered" checked> 🔢 Ordered — "what comes next?" (e.g. states, presidents)</label>
+    <label style="font-weight:600;margin:4px 0"><input type="radio" name="ndType" value="shuffled"> 🔀 Shuffled — plain front / back cards</label>
+    <label>Cards</label><textarea id="ndCards"></textarea>
+    <div class="small" id="ndHelp"></div>
+    <div class="row" style="margin-top:12px"><button class="btn green small" id="ndGo">✨ Create</button><button class="btn ghost small" id="ndX">Cancel</button></div>`);
+  const ta=o.querySelector("#ndCards"), help=o.querySelector("#ndHelp");
+  const upd=()=>{
+    const ord=o.querySelector('input[name=ndType]:checked').value==="ordered";
+    ta.placeholder=ord?"Mercury\nVenus\nEarth\nMars":"Bonjour | Hello\nMerci | Thank you";
+    help.textContent=ord?"One item per line, in order. Cards are made automatically (each card asks for the item after the previous one).":"One card per line as: front | back";
+  };
+  o.querySelectorAll("input[name=ndType]").forEach(r=>r.onchange=upd); upd();
+  o.querySelector("#ndX").onclick=()=>o.remove();
+  o.querySelector("#ndGo").onclick=()=>{
+    const name=o.querySelector("#ndName").value.trim(), emoji=o.querySelector("#ndEmoji").value.trim()||"📚";
+    const ord=o.querySelector('input[name=ndType]:checked').value==="ordered";
+    const lines=ta.value.split("\n").map(l=>l.trim()).filter(Boolean);
+    if(!name) return toast("Give it a name 🏷️");
+    let deck={id:"c"+Date.now(),name,emoji,ordered:ord};
+    if(ord){ if(lines.length<2) return toast("Need at least 2 items"); deck.items=lines; }
+    else{
+      const cards=lines.map(l=>l.split(/\||\t/).map(x=>x.trim()));
+      if(!cards.length||cards.some(c=>c.length<2||!c[0]||!c[1])) return toast("Each line needs: front | back");
+      deck.cards=cards.map(c=>[c[0],c.slice(1).join(" | ")]);
+    }
+    state.custom.push(deck); save(); o.remove(); go("deck",{deckId:deck.id}); toast("🎉 Deck created!");
+  };
+}
+
+/* ================= Keyboard ================= */
+document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.blur(); });
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ const ov=document.querySelectorAll(".overlay"); if(ov.length){ ov[ov.length-1].remove(); return; } }
+  if(modalOpen()||/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const n=scr.name;
+  if(e.key===" "||e.key==="Enter"){ if(["study","practice","streak"].includes(n)){ e.preventDefault(); flipCard(); } }
+  if(n==="practice"||n==="streak"){
+    const f=n==="practice"?practiceAnswer:streakAnswer;
+    if(e.key==="ArrowRight"||e.key==="ArrowUp"){ e.preventDefault(); f(true); }
+    if(e.key==="ArrowLeft"||e.key==="ArrowDown"){ e.preventDefault(); f(false); }
+  }
+  if(n==="study"){
+    if(e.key==="ArrowRight"&&$("#next")&&!$("#next").disabled) $("#next").click();
+    if(e.key==="ArrowLeft"&&$("#prev")&&!$("#prev").disabled) $("#prev").click();
+  }
+});
+
+/* ================= Home-screen icon + start ================= */
+(function icon(){
+  try{
+    const c=document.createElement("canvas"); c.width=c.height=180; const x=c.getContext("2d");
+    const g=x.createLinearGradient(0,0,180,180); g.addColorStop(0,"#a29bfe"); g.addColorStop(1,"#fd79a8");
+    x.fillStyle=g; x.fillRect(0,0,180,180); x.font="110px serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("🃏",90,98);
+    const l=document.createElement("link"); l.rel="apple-touch-icon"; l.href=c.toDataURL("image/png"); document.head.appendChild(l);
+  }catch(e){}
+})();
+render();
+</script>
+</body>
+</html>
