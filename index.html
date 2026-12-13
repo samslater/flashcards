@@ -104,6 +104,8 @@ h1,h2{margin:0}
 .link{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;transition:all .3s}
 .link.ok{background:#00b894;transform:scale(1.05)}
 .link.now{background:#fff;color:#6c5ce7;animation:bob 1s ease-in-out infinite;box-shadow:0 0 0 3px #6c5ce7}
+.jumps{margin:8px 0 0;gap:8px}
+.jumps>.btn{min-width:0;padding:8px 6px}
 .streakgo{width:100%;margin:6px 0 2px;animation:blankPulse 1.4s ease-in-out infinite}
 .modes{display:grid;gap:12px}
 .mode{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 6px 0 rgba(0,0,0,.1);transition:transform .12s,box-shadow .12s}
@@ -316,7 +318,7 @@ const MODE_INFO = {
   streak: {emoji:"🔥", name:"Streak run", short:()=>`Recite the chain in order. Get the last ${state.settings.streakN} right in a row to clear it and unlock more cards. A miss only rewinds you ${state.settings.streakN} cards.`,
     long:()=>`<p>For <b>ordered decks</b>: practice the order itself, like saying the states or presidents in a row.</p>
       <ol><li>The run starts a few cards before the <b>last ${state.settings.streakN}</b> cards you've unlocked, so you have context.</li><li>Each card shows the last 3 items and a blank. Fill it in out loud, flip, then mark it.</li><li>Get the <b>last ${state.settings.streakN} cards in a row</b> right to clear the run.</li></ol>
-      <ul><li>A ❌ resets your streak and <b>rewinds you ${state.settings.streakN} cards</b> before the one you missed, not all the way to the start.</li><li>Your <b>🏅 best streak</b> is saved for each deck. Go longer than ${state.settings.streakN} to set records!</li><li>Clearing it is the second step to unlock the next cards (the first is mastering them in Practice 🎯).</li><li>You can change the number in ⚙️ Settings.</li></ul>`}
+      <ul><li>A ❌ resets your streak and <b>rewinds you ${state.settings.streakN} cards</b> before the one you missed, not all the way to the start.</li><li>Use <b>⏮ Start</b> or <b>⏪ Back 5</b> any time to review earlier cards. As long as your streak is intact, <b>⏩ Forward</b> jumps you back to the furthest card you'd reached. A ❌ breaks the streak and clears that.</li><li>Your <b>🏅 best streak</b> is saved for each deck. Go longer than ${state.settings.streakN} to set records!</li><li>Clearing it is the second step to unlock the next cards (the first is mastering them in Practice 🎯).</li><li>You can change the number in ⚙️ Settings.</li></ul>`}
 };
 const KEYS = {
   study:[["Space","Flip the card"],["→","Next card"],["←","Previous card"]],
@@ -564,7 +566,7 @@ function practiceAnswer(ok){
 /* ================= Streak run (ordered decks) ================= */
 function startStreak(d){
   const u=P(d).unlocked, N=state.settings.streakN, from=Math.max(0,u-N-RUNUP);
-  go("streak",{deckId:d.id,from,idx:from,to:u,streak:0,best:P(d).best||0,misses:0,finished:false});
+  go("streak",{deckId:d.id,from,idx:from,furthest:from,to:u,streak:0,best:P(d).best||0,misses:0,finished:false});
 }
 function renderStreak(){
   const d=deckById(scr.deckId), N=state.settings.streakN, need=Math.min(N,scr.to);
@@ -577,13 +579,23 @@ function renderStreak(){
     bindBack(d); $("#again").onclick=()=>startStreak(d); $("#done").onclick=()=>go("deck",{deckId:d.id});
     return;
   }
-  const c=cardsOf(d)[scr.idx], span=scr.to-scr.from;
+  const c=cardsOf(d)[scr.idx];
   app.innerHTML=`${topbar(d,"Streak run","streak")}
     <div class="meter"><span class="flame">🔥</span> ${scr.streak} in a row · 🏅 best ${Math.max(scr.best,P(d).best||0)}
-      <div class="bar" style="margin-top:8px"><i style="width:${(scr.idx-scr.from)/span*100}%"></i></div>
+      <div class="bar" style="margin-top:8px"><i style="width:${scr.idx/scr.to*100}%"></i></div>
       <small>Get the last ${need} in a row to clear it. A miss rewinds you ${N} cards.</small></div>
+    <div class="row jumps">
+      <button class="btn ghost small" id="jStart" ${scr.idx===0?"disabled":""}>⏮ Start</button>
+      <button class="btn ghost small" id="jBack" ${scr.idx===0?"disabled":""}>⏪ Back 5</button>
+      <button class="btn ghost small" id="jFwd" ${scr.idx>=scr.furthest?"disabled":""}>⏩ Forward${scr.idx<scr.furthest?` to ${scr.furthest+1}`:""}</button>
+    </div>
     <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>`;
+  $("#jStart").onclick=()=>streakJump(0); $("#jBack").onclick=()=>streakJump(Math.max(0,scr.idx-5)); $("#jFwd").onclick=()=>streakJump(scr.furthest);
   bindBack(d); bindInfo("streak"); $("#card").onclick=flipCard; flipHook=streakActions; streakActions();
+}
+function streakJump(to){
+  if(scr.busy||to===scr.idx) return;
+  scr.idx=to; scr.flipped=false; sfx("flip"); renderStreak();
 }
 function streakActions(){
   const a=$("#actions");
@@ -596,7 +608,7 @@ function streakAnswer(ok){
   const d=deckById(scr.deckId), p=P(d), N=state.settings.streakN, need=Math.min(N,scr.to);
   $(".card3d").classList.add(ok?"pop":"shake"); sfx(ok?"good":"bad");
   if(ok){
-    scr.streak++; scr.idx++;
+    scr.streak++; scr.idx++; scr.furthest=Math.max(scr.furthest,scr.idx);
     let rec=false;
     if(scr.streak>(p.best||0)){ if((p.best||0)>0 && scr.streak>=3 && !scr.recToast){ rec=true; } p.best=scr.streak; scr.newRecord=true; save(); }
     if(scr.idx>=scr.to && scr.streak>=need){
@@ -609,7 +621,7 @@ function streakAnswer(ok){
     if(rec){ scr.recToast=true; toast(`🏅 New record: ${scr.streak}!`); confetti(40); }
     else toast(scr.streak>=3?`🔥 ${scr.streak} in a row!`:pick(CHEERS));
   } else {
-    const back=Math.max(0,scr.idx-N); scr.misses++; scr.streak=0; scr.idx=back; scr.recToast=false;
+    const back=Math.max(0,scr.idx-N); scr.misses++; scr.streak=0; scr.idx=back; scr.furthest=back; scr.recToast=false;
     toast(`💥 Streak broken! Back ${scr.idx===0?"to the start":N+" cards"}`);
   }
   setTimeout(()=>{ scr.flipped=false; scr.busy=false; renderStreak(); }, ok?750:1300);
