@@ -238,6 +238,11 @@ const JP_SENT = `🐶 The dog is cute.|いぬは かわいいです。|inu wa ka
 🚕 A taxi, please.|タクシーを おねがいします。|takushii o onegaishimasu.|taxi · [obj] · please`.split("\n").map(l=>{const [e,j,r,g]=l.split("|");return [e,j+"\n"+r,g]});
 
 const BUILTIN = [
+  {id:"planets", name:"Planets from the Sun", emoji:"🪐", ordered:true, builtin:true,
+   items:["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]},
+  {id:"scotus", name:"Supreme Court by Appointment", emoji:"⚖️", ordered:true, builtin:true,
+   note:"The nine current justices, in the order they joined the Court (year in parentheses). Roberts is Chief Justice but joined after Thomas.",
+   items:["Clarence Thomas (1991)","John Roberts (2005)","Samuel Alito (2006)","Sonia Sotomayor (2009)","Elena Kagan (2010)","Neil Gorsuch (2017)","Brett Kavanaugh (2018)","Amy Coney Barrett (2020)","Ketanji Brown Jackson (2022)"]},
   {id:"states", name:"US States A–Z", emoji:"🗽", ordered:true, items:STATES, builtin:true},
   {id:"presidents", name:"US Presidents", emoji:"🏛️", ordered:true, items:PRESIDENTS, builtin:true},
   {id:"japanese", name:"Japanese Basics", emoji:"🇯🇵", ordered:false, lang:"ja-JP", cards:JP, builtin:true,
