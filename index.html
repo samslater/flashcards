@@ -237,12 +237,152 @@ const JP_SENT = `🐶 The dog is cute.|いぬは かわいいです。|inu wa ka
 ☕ Coffee, please.|コーヒーを おねがいします。|koohii o onegaishimasu.|coffee · [obj] · please
 🚕 A taxi, please.|タクシーを おねがいします。|takushii o onegaishimasu.|taxi · [obj] · please`.split("\n").map(l=>{const [e,j,r,g]=l.split("|");return [e,j+"\n"+r,g]});
 
+const ES1 = `👋 Hello|Hola
+👋 Goodbye|Adiós
+🌅 Good morning|Buenos días
+☀️ Good afternoon|Buenas tardes
+🌙 Good night|Buenas noches
+🙏 Please|Por favor
+💛 Thank you|Gracias
+😊 You're welcome|De nada
+✅ Yes|Sí
+🚫 No|No
+🤔 How are you?|¿Cómo estás?
+😀 Good / fine|Bien
+🏷️ My name is…|Me llamo…
+❓ What's your name?|¿Cómo te llamas?
+🤝 Nice to meet you|Mucho gusto
+🤗 See you later|Hasta luego
+🔴 Red|rojo
+🔵 Blue|azul
+🟡 Yellow|amarillo
+🟢 Green|verde
+🟠 Orange|anaranjado
+🟣 Purple|morado
+🌸 Pink|rosado
+⚫ Black|negro
+⚪ White|blanco
+🟤 Brown|café
+1️⃣ One|uno
+2️⃣ Two|dos
+3️⃣ Three|tres
+4️⃣ Four|cuatro
+5️⃣ Five|cinco
+6️⃣ Six|seis
+7️⃣ Seven|siete
+8️⃣ Eight|ocho
+9️⃣ Nine|nueve
+🔟 Ten|diez
+🐶 Dog|el perro
+🐱 Cat|el gato
+🐦 Bird|el pájaro
+🐟 Fish|el pez
+🐴 Horse|el caballo
+🐄 Cow|la vaca
+🐷 Pig|el cerdo
+🐰 Rabbit|el conejo
+👩 Mom|la mamá
+👨 Dad|el papá
+👦 Brother|el hermano
+👧 Sister|la hermana
+👴 Grandpa|el abuelo
+👵 Grandma|la abuela`.split("\n").map(l=>l.split("|"));
+const ES4 = `📅 Monday|lunes
+📅 Tuesday|martes
+📅 Wednesday|miércoles
+📅 Thursday|jueves
+📅 Friday|viernes
+🎉 Saturday|sábado
+🎉 Sunday|domingo
+🗓️ January|enero
+🗓️ February|febrero
+🗓️ March|marzo
+🗓️ April|abril
+🗓️ May|mayo
+🗓️ June|junio
+🗓️ July|julio
+🗓️ August|agosto
+🗓️ September|septiembre
+🗓️ October|octubre
+🗓️ November|noviembre
+🗓️ December|diciembre
+☀️ It's sunny|Hace sol
+🥵 It's hot|Hace calor
+🥶 It's cold|Hace frío
+💨 It's windy|Hace viento
+🌧️ It's raining|Llueve
+❄️ It's snowing|Nieva
+☁️ It's cloudy|Está nublado
+🌤️ What's the weather like?|¿Qué tiempo hace?
+🔢 11|once
+🔢 12|doce
+🔢 13|trece
+🔢 14|catorce
+🔢 15|quince
+🔢 16|dieciséis
+🔢 17|diecisiete
+🔢 18|dieciocho
+🔢 19|diecinueve
+🔢 20|veinte
+🔢 30|treinta
+🔢 40|cuarenta
+🔢 50|cincuenta
+💯 100|cien
+✏️ Pencil|el lápiz
+📖 Book|el libro
+🎒 Backpack|la mochila
+📓 Notebook|el cuaderno
+🏫 School|la escuela
+👩‍🏫 Teacher (female)|la maestra
+👨‍🏫 Teacher (male)|el maestro
+🧒 Student|el estudiante
+🪑 Chair|la silla
+📏 Ruler|la regla
+🟩 Chalkboard|la pizarra
+✂️ Scissors|las tijeras
+🍎 Apple|la manzana
+🍞 Bread|el pan
+🥛 Milk|la leche
+💧 Water|el agua
+🧀 Cheese|el queso
+🍗 Chicken|el pollo
+🍌 Banana|el plátano
+🍊 Orange (the fruit)|la naranja
+🧃 Juice|el jugo
+🍲 Soup|la sopa
+👕 Shirt|la camisa
+👖 Pants|los pantalones
+👟 Shoes|los zapatos
+🎩 Hat|el sombrero
+👗 Dress|el vestido
+🧥 Jacket|la chaqueta
+😀 Happy|feliz
+😢 Sad|triste
+😴 Tired|cansado / cansada
+😠 Angry|enojado / enojada
+🍽️ I'm hungry|Tengo hambre
+🥤 I'm thirsty|Tengo sed
+🎂 How old are you?|¿Cuántos años tienes?
+🎈 I am nine years old|Tengo nueve años
+🚻 Where is the bathroom?|¿Dónde está el baño?
+🙋 May I go to the bathroom?|¿Puedo ir al baño?
+😅 Excuse me|Perdón
+😔 I'm sorry|Lo siento
+😍 I like it|Me gusta
+🙅 I don't like it|No me gusta
+🗣️ Repeat, please|Repite, por favor
+🤷 I don't understand|No entiendo`.split("\n").map(l=>l.split("|"));
+
 const BUILTIN = [
   {id:"planets", name:"Planets from the Sun", emoji:"🪐", ordered:true, builtin:true,
    items:["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]},
   {id:"scotus", name:"Supreme Court by Appointment", emoji:"⚖️", ordered:true, builtin:true,
    note:"The nine current justices, in the order they joined the Court (year in parentheses). Roberts is Chief Justice but joined after Thomas.",
    items:["Clarence Thomas (1991)","John Roberts (2005)","Samuel Alito (2006)","Sonia Sotomayor (2009)","Elena Kagan (2010)","Neil Gorsuch (2017)","Brett Kavanaugh (2018)","Amy Coney Barrett (2020)","Ketanji Brown Jackson (2022)"]},
+  {id:"es1", name:"Spanish: 1st Grade", emoji:"🌞", ordered:false, lang:"es-MX", cards:ES1, builtin:true,
+   note:"Greetings, colors, numbers 1–10, animals and family. Tap 🔊 to hear it. Nouns include el / la (the)."},
+  {id:"es4", name:"Spanish: 4th Grade", emoji:"🌮", ordered:false, lang:"es-MX", cards:ES4, builtin:true,
+   note:"Days, months, weather, numbers to 100, school things, food, clothes, feelings and handy phrases. Tap 🔊 to hear it."},
   {id:"states", name:"US States A–Z", emoji:"🗽", ordered:true, items:STATES, builtin:true},
   {id:"presidents", name:"US Presidents", emoji:"🏛️", ordered:true, items:PRESIDENTS, builtin:true},
   {id:"japanese", name:"Japanese Basics", emoji:"🇯🇵", ordered:false, lang:"ja-JP", cards:JP, builtin:true,
@@ -353,24 +493,25 @@ function txt(s,big=true){
   const sz = first.length>28?"sm":first.length>14?"md":"";
   return `<div class="txt t1 ${sz}">${esc(first)}</div>`+rest.map(r=>`<div class="t2">${esc(r)}</div>`).join("");
 }
-const sayBtn = t => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t)" data-t="${esc(t)}">🔊</span>`;
+const sayBtn = (t,l) => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="${esc(t)}" data-l="${esc(l||"")}">🔊</span>`;
 let curSay=null, warnedVoice=false;
-function speak(t){
+function speak(t,lang="ja-JP"){
   if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return; }
-  const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; u.rate=.85;
-  const voices=syn.getVoices(), v=voices.find(v=>(v.lang||"").replace("_","-").toLowerCase().startsWith("ja"));
-  if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No Japanese voice found on this device"); }
+  const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=.85;
+  const norm=x=>(x||"").replace("_","-").toLowerCase(), want=norm(lang), pre=want.slice(0,2), voices=syn.getVoices();
+  const v=voices.find(v=>norm(v.lang)===want)||voices.find(v=>norm(v.lang).startsWith(pre));
+  if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No voice for this language on this device"); }
   syn.cancel(); syn.speak(u);
 }
 function autoSay(){
   if(!state.settings.speak||!curSay||!curSay.say) return;
-  if((scr.flipped?"back":"front")===curSay.sayOn) speak(curSay.say);
+  if((scr.flipped?"back":"front")===curSay.sayOn) speak(curSay.say,curSay.lang);
 }
 function cardHTML(c, anim="cardIn", flipped=false){
   curSay=c;
   return `<div class="card3d ${anim}"><div class="card ${flipped?"flipped":""}" id="card">
-    <div class="face">${c.say&&c.sayOn==="front"?sayBtn(c.say):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}<div class="tap">tap to flip 👆</div></div>
-    <div class="face back">${c.say&&c.sayOn==="back"?sayBtn(c.say):""}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
+    <div class="face">${c.say&&c.sayOn==="front"?sayBtn(c.say,c.lang):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}<div class="tap">tap to flip 👆</div></div>
+    <div class="face back">${c.say&&c.sayOn==="back"?sayBtn(c.say,c.lang):""}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
 }
 function seqHTML(seq){
   return `<div class="seq">${seq.map((x,k)=>`<div class="seqi ${k===seq.length-1?"last":""}">${esc(x)}</div><div class="arr">↓</div>`).join("")}<div class="blank">❓</div></div>`;
@@ -500,7 +641,7 @@ function renderDeck(){
   $("#bPractice").onclick=()=>go("practice",{deckId:d.id,sessionStreak:0});
   if(d.ordered) $("#bStreak").onclick=()=>startStreak(d);
   if(!d.ordered) $("#bRev").onclick=()=>{ p.reverse=!p.reverse; save(); renderDeck(); };
-  if(d.lang) $("#bSpeak").onclick=()=>{ state.settings.speak=!state.settings.speak; save(); renderDeck(); if(state.settings.speak) toast("🗣️ Will read Japanese aloud"); };
+  if(d.lang) $("#bSpeak").onclick=()=>{ state.settings.speak=!state.settings.speak; save(); renderDeck(); if(state.settings.speak) toast("🗣️ Will read aloud"); };
   $("#bSet").onclick=()=>setProgressModal(d);
   $("#bReset").onclick=()=>{ if(confirm("Reset all progress for this deck?")){ delete state.progress[d.id]; save(); renderDeck(); toast("♻️ Fresh start!"); } };
   if(!d.builtin) $("#bDel").onclick=()=>{ if(confirm(`Delete "${d.name}" for good?`)){ state.custom=state.custom.filter(x=>x.id!==d.id); delete state.progress[d.id]; save(); go("home"); } };
@@ -648,7 +789,7 @@ function settingsModal(){
     <label>⭐ Mastered after this many right in a row</label><input type="number" id="sMast" min="1" max="10" value="${s.mastery}">
     <label>🔥 Streak run: last N cards in a row to clear</label><input type="number" id="sStreak" min="1" max="20" value="${s.streakN}">
     <div class="small">Also how far a miss rewinds you. Your best streak is saved separately.</div>
-    <label><input type="checkbox" id="sSpeak" ${s.speak?"checked":""}> 🗣️ Read Japanese aloud automatically</label>
+    <label><input type="checkbox" id="sSpeak" ${s.speak?"checked":""}> 🗣️ Read Japanese &amp; Spanish aloud automatically</label>
     <label><input type="checkbox" id="sSound" ${s.sound?"checked":""}> 🔊 Sound effects</label>
     <div class="row" style="margin-top:16px"><button class="btn ghost small" id="mExp">📤 Export progress</button><button class="btn ghost small" id="mImp">📥 Import progress</button></div>
     <div class="row" style="margin-top:14px"><button class="btn green" id="mClose">Done</button></div>`);
