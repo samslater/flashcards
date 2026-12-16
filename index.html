@@ -1118,6 +1118,8 @@ const sayBtn = (t,l) => `<span class="say" role="button" aria-label="Hear it" on
 let curSay=null, warnedVoice=false;
 function speak(t,lang="ja-JP"){
   if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return; }
+  t=t.replace(/[0-9#*]\uFE0F?\u20E3/g,"").replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu,"").replace(/\s+/g," ").trim();   // don't read emojis aloud
+  if(!t) return;
   const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=.85;
   const norm=x=>(x||"").replace("_","-").toLowerCase(), want=norm(lang), pre=want.slice(0,2), voices=syn.getVoices();
   const v=voices.find(v=>norm(v.lang)===want)||voices.find(v=>norm(v.lang).startsWith(pre));
