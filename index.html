@@ -116,7 +116,31 @@ h1,h2{margin:0}
 .mode small{display:block;color:#6f6a99;font-weight:600;line-height:1.3;margin-top:2px;font-size:.88rem}
 .mode.green{border-left:8px solid #00b894}.mode.blue{border-left:8px solid #6c5ce7}.mode.orange{border-left:8px solid #ff9f43}
 .modal ol,.modal ul{padding-left:20px;margin:8px 0;font-weight:600;line-height:1.45}
+.mode.purple{border-left:8px solid #a29bfe}
+.pk-head{position:sticky;top:0;z-index:6;background:rgba(255,255,255,.97);border-radius:0 0 22px 22px;padding:12px 14px 10px;margin:0 -6px 12px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.pkcount{font-weight:900;margin-bottom:8px}
+.pk-head input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2px solid #dcd8ff;background:#faf9ff}
+.pkf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pkf .chip{border:0;cursor:pointer;font-size:.85rem}
+.pkbulk .chip{background:#e6f9f2;color:#0a7a5c}
+.pkbulk .chip+.chip{background:#ece9ff;color:#6a64a0}
+.pkrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 10px 10px 14px;margin-bottom:8px;border-left:8px solid #e3e0f7;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.pkrow[hidden]{display:none}
+.pkrow.in{border-left-color:#00b894;background:#effcf7}
+.pkrow.out{border-left-color:#b2aed3;opacity:.6}
+.pktxt{flex:1;min-width:0}
+.pktxt b{display:block;font-size:1.1rem}
+.pktxt span{display:block;font-weight:700;color:#4b4777;font-size:.92rem}
+.pktxt em{display:block;color:#8d89b3;font-size:.85rem;font-weight:600}
+.pkbtns{display:flex;flex-direction:column;gap:6px}
+.pkb{width:46px;height:40px;border-radius:12px;background:#f1efff;font-size:1.15rem;box-shadow:0 3px 0 #d6d1ff;transition:transform .1s}
+.pkb:active{transform:translateY(2px);box-shadow:0 1px 0 #d6d1ff}
+.pkb.on{background:#55efc4;box-shadow:0 3px 0 #00b894}
+.pkrow.out .pkb.on{background:#dcd8ff;box-shadow:0 3px 0 #b2aed3}
 .gloss{margin-top:10px;background:#fff3c4;color:#8a5a00;font-weight:800;font-size:.95rem;padding:6px 14px;border-radius:14px;line-height:1.3}
+.pron{font-weight:800;color:#6c5ce7;background:#f1efff;border-radius:99px;padding:4px 16px;font-size:1.1rem;margin-top:2px}
+.pktxt .pr{font-weight:800;color:#6c5ce7;font-size:.8rem;margin-left:4px}
+.pksay{cursor:pointer;font-size:1rem;margin-left:4px}
 .say{position:absolute;top:12px;right:14px;font-size:1.5rem;background:#f1efff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #d6d1ff;cursor:pointer;transition:transform .15s}
 .say:active{transform:scale(.88)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-weight:600}
@@ -373,6 +397,554 @@ const ES4 = `📅 Monday|lunes
 🗣️ Repeat, please|Repite, por favor
 🤷 I don't understand|No entiendo`.split("\n").map(l=>l.split("|"));
 
+const vocabParse = t => t.split("\n").map(l=>{const [w,d,e,p]=l.split("|");return [w,d+"\n"+e,undefined,p]});
+const VOCAB_A = vocabParse(`abate (v.)|To become less intense|The storm finally began to abate.|uh-BAYT
+abdicate (v.)|To give up a position of power|The king chose to abdicate the throne.|AB-dih-kayt
+aberration (n.)|A departure from what is normal|The warm day in January was an aberration.|ab-uh-RAY-shun
+abstain (v.)|To choose not to do something|She decided to abstain from voting.|ab-STAYN
+acquiesce (v.)|To agree without protest|He reluctantly acquiesced to their demands.|ak-wee-ES
+acrimony (n.)|Bitter, angry feeling in speech or manner|The meeting ended in acrimony.|AK-rih-moh-nee
+adamant (adj.)|Refusing to change your mind|She was adamant that the deadline stay.|AD-uh-munt
+adept (adj.)|Very skilled|He is adept at fixing old computers.|uh-DEPT
+admonish (v.)|To warn or scold gently|The teacher admonished him for being late.|ad-MON-ish
+adversity (n.)|Hardship or misfortune|She grew stronger through adversity.|ad-VER-sih-tee
+aesthetic (n.)|A particular style or sense of beauty|The cafe has a calm, minimalist aesthetic.|es-THET-ik
+affable (adj.)|Friendly and easy to talk to|Our affable neighbor waved hello.|AF-uh-bul
+aggregate (n.)|A whole formed from many parts|The aggregate of their scores won the match.|AG-rih-git
+alacrity (n.)|Cheerful eagerness|She accepted the offer with alacrity.|uh-LAK-rih-tee
+alleviate (v.)|To make pain or a problem less severe|Rest can alleviate a headache.|uh-LEE-vee-ayt
+ambivalent (adj.)|Having mixed feelings|I'm ambivalent about moving.|am-BIV-uh-lunt
+ameliorate (v.)|To make something better|New policies ameliorated working conditions.|uh-MEEL-yuh-rayt
+amenable (adj.)|Open and willing to cooperate|He was amenable to a compromise.|uh-MEE-nuh-bul
+anomaly (n.)|Something that deviates from the norm|The data showed one odd anomaly.|uh-NOM-uh-lee
+antipathy (n.)|Strong dislike|He felt a deep antipathy toward crowds.|an-TIP-uh-thee
+apathy (n.)|Lack of interest or concern|Voter apathy kept turnout low.|AP-uh-thee
+appease (v.)|To calm by giving in|They gave him cake to appease him.|uh-PEEZ
+apprehensive (adj.)|Anxious about the future|She felt apprehensive before the exam.|ap-rih-HEN-siv
+ardent (adj.)|Passionate and enthusiastic|An ardent fan, she never missed a show.|AR-dunt
+arduous (adj.)|Requiring great effort|The climb was long and arduous.|AR-joo-us
+ascertain (v.)|To find out for certain|We need to ascertain the facts.|as-er-TAYN
+assiduous (adj.)|Working with steady, careful effort|An assiduous researcher, he checked every source.|uh-SIJ-oo-us
+astute (adj.)|Sharp and quick to see things|An astute investor, she spotted the risk.|uh-STOOT
+attenuate (v.)|To weaken or reduce|Thick walls attenuate the noise.|uh-TEN-yoo-ayt
+austere (adj.)|Plain and strict|The monk lived an austere life.|aw-STEER
+avarice (n.)|Extreme greed for wealth|His avarice cost him his friends.|AV-uh-ris
+banal (adj.)|Boring because it is so ordinary|The movie's plot was banal.|buh-NAL
+belie (v.)|To give a false impression of|His calm manner belied his nerves.|bih-LY
+belligerent (adj.)|Hostile and eager to fight|A belligerent customer yelled at the staff.|buh-LIJ-er-unt
+benign (adj.)|Harmless or gentle|The test showed the lump was benign.|bih-NINE
+bolster (v.)|To support or strengthen|Good reviews bolstered sales.|BOHL-ster
+bombastic (adj.)|Grand and showy in speech|His bombastic speech made people roll their eyes.|bom-BAS-tik
+brevity (n.)|Shortness of expression|Brevity is the soul of wit.|BREV-ih-tee
+burgeon (v.)|To grow or flourish quickly|Small businesses burgeoned in the town.|BUR-jun
+cacophony (n.)|A harsh mix of loud sounds|A cacophony of horns filled the street.|kuh-KOF-uh-nee
+cajole (v.)|To persuade with flattery or coaxing|She cajoled him into coming to the party.|kuh-JOHL
+capricious (adj.)|Changing suddenly and unpredictably|The capricious weather ruined our plans.|kuh-PRISH-us
+castigate (v.)|To criticize severely|The coach castigated the team after the loss.|KAS-tih-gayt
+catalyst (n.)|Something that sparks change|The protest was a catalyst for reform.|KAT-uh-list
+caustic (adj.)|Bitingly sarcastic|Her caustic wit stung.|KAW-stik
+censure (v.)|To formally criticize|The board censured the director.|SEN-sher
+circumspect (adj.)|Careful about risks|Be circumspect when sharing personal data.|SUR-kum-spekt
+clandestine (adj.)|Kept secret|They held clandestine meetings.|klan-DES-tin
+cogent (adj.)|Clear and convincing|She made a cogent argument.|KOH-junt
+commensurate (adj.)|Matching in size or degree|Pay should be commensurate with experience.|kuh-MEN-sher-it
+compelling (adj.)|Powerfully convincing or interesting|He gave a compelling reason to stay.|kum-PEL-ing
+complacent (adj.)|Too satisfied to try harder|Success made the team complacent.|kum-PLAY-sunt
+conciliatory (adj.)|Intended to make peace|He offered a conciliatory handshake.|kun-SIL-ee-uh-tor-ee
+condone (v.)|To accept or overlook wrongdoing|We cannot condone cheating.|kun-DOHN
+conducive (adj.)|Making something likely to happen|Quiet is conducive to studying.|kun-DOO-siv
+confound (v.)|To confuse or surprise|The results confounded the experts.|kun-FOUND
+conjecture (n.)|A guess based on incomplete evidence|That is pure conjecture.|kun-JEK-cher
+consensus (n.)|General agreement|The group reached a consensus.|kun-SEN-sus
+contemplate (v.)|To think about deeply|She contemplated changing careers.|KON-tum-playt
+contentious (adj.)|Likely to cause argument|Taxes are a contentious topic.|kun-TEN-shus
+conundrum (n.)|A confusing problem with no easy answer|Choosing between two good jobs is a real conundrum.|kuh-NUN-drum
+convoluted (adj.)|Extremely complicated|The plot was too convoluted to follow.|KON-vuh-loo-tid
+copious (adj.)|Plentiful|She took copious notes.|KOH-pee-us
+cursory (adj.)|Quick and not thorough|He gave the report a cursory glance.|KUR-ser-ee
+dearth (n.)|A lack of something|There is a dearth of affordable housing.|DURTH
+debilitating (adj.)|Making very weak|A debilitating illness kept her in bed.|dih-BIL-ih-tay-ting
+decorum (n.)|Polite, proper behavior|Please keep decorum during the ceremony.|dih-KOR-um
+deference (n.)|Respectful submission|He spoke with deference to his elders.|DEF-er-uns
+delineate (v.)|To describe or outline precisely|The contract delineates each person's duties.|dih-LIN-ee-ayt
+demure (adj.)|Modest and reserved|She gave a demure smile.|dih-MYOOR
+denounce (v.)|To publicly condemn|Leaders denounced the attack.|dih-NOWNS
+deplete (v.)|To use up greatly|Long hikes depleted our water.|dih-PLEET
+derive (v.)|To get from a source|Many English words derive from Latin.|dih-RYV
+despondent (adj.)|Deeply discouraged|He grew despondent after the rejection.|dih-SPON-dunt
+deter (v.)|To discourage from acting|Bright lights deter burglars.|dih-TUR
+detrimental (adj.)|Causing harm|Lack of sleep is detrimental to health.|det-rih-MEN-tul
+dichotomy (n.)|A sharp division into two opposites|There's a dichotomy between work and home.|dy-KOT-uh-mee
+diffident (adj.)|Shy and lacking confidence|A diffident speaker, he mumbled.|DIF-ih-dunt
+digress (v.)|To wander from the main topic|Sorry, I digress.|dy-GRES
+discern (v.)|To perceive or recognize|I could barely discern a figure in the fog.|dih-SURN
+disdain (n.)|Contempt for someone seen as unworthy|He looked at the mess with disdain.|dis-DAYN
+disparage (v.)|To speak of as worthless|Don't disparage their hard work.|dih-SPAIR-ij
+disparity (n.)|A noticeable difference or gap|There is a wage disparity between the roles.|dih-SPAIR-ih-tee
+dispel (v.)|To drive away|Her calm words dispelled our fears.|dih-SPEL
+disseminate (v.)|To spread widely|The agency disseminates health tips.|dih-SEM-ih-nayt
+dissent (n.)|Disagreement with the majority|One judge wrote a dissent.|dih-SENT
+divulge (v.)|To reveal a secret|He refused to divulge the password.|dih-VULJ
+dogmatic (adj.)|Stating opinions as certain truth|He's too dogmatic to listen.|dog-MAT-ik
+dormant (adj.)|Inactive for now|The volcano has been dormant for years.|DOR-munt
+dubious (adj.)|Doubtful or suspect|I'm dubious about that claim.|DOO-bee-us
+ebullient (adj.)|Cheerful and full of energy|An ebullient greeting from the whole team.|ih-BUL-yunt
+eccentric (adj.)|Unconventional and a bit odd|Her eccentric uncle collects clocks.|ek-SEN-trik
+efficacy (n.)|The power to produce results|Studies tested the vaccine's efficacy.|EF-ih-kuh-see
+elicit (v.)|To draw out a response|The joke elicited a laugh.|ih-LIS-it
+elusive (adj.)|Hard to find or catch|Sleep was elusive that night.|ih-LOO-siv
+emulate (v.)|To imitate in order to match or surpass|Young players try to emulate their heroes.|EM-yuh-layt
+enigma (n.)|A mystery or puzzle|The ancient symbol remains an enigma.|ih-NIG-muh
+equanimity (n.)|Calmness under stress|She faced the crisis with equanimity.|ee-kwuh-NIM-ih-tee
+equivocate (v.)|To speak vaguely to avoid commitment|Stop equivocating and give me a straight answer.|ih-KWIV-uh-kayt
+erratic (adj.)|Unpredictable|His erratic schedule is hard to plan around.|ih-RAT-ik
+erudite (adj.)|Having great learning|An erudite professor, he quoted Latin.|ER-yoo-dyt
+esoteric (adj.)|Understood by only a few|The book covers esoteric philosophy.|es-uh-TER-ik
+euphemism (n.)|A mild word for something unpleasant|Passed away is a euphemism for died.|YOO-fuh-miz-um
+evasive (adj.)|Avoiding a direct answer|He gave an evasive reply.|ih-VAY-siv
+exemplary (adj.)|Serving as a great model|Her work was exemplary.|ig-ZEM-pluh-ree
+exonerate (v.)|To clear of blame|DNA evidence exonerated him.|ig-ZON-uh-rayt
+exorbitant (adj.)|Unreasonably high|They charged exorbitant prices.|ig-ZOR-bih-tunt
+expedite (v.)|To speed up|Extra staff will expedite the process.|EK-spuh-dyt
+explicit (adj.)|Clearly and fully stated|The rules were explicit.|ik-SPLIS-it
+extol (v.)|To praise highly|Critics extolled the film.|ik-STOHL
+extraneous (adj.)|Not relevant to the topic|Cut the extraneous details.|ik-STRAY-nee-us
+facetious (adj.)|Joking at an inappropriate time|Don't be facetious, this is serious.|fuh-SEE-shus
+fallacy (n.)|A mistaken belief or faulty reasoning|It's a fallacy that bigger is always better.|FAL-uh-see
+fastidious (adj.)|Very picky about details|A fastidious cook, she measured everything.|fa-STID-ee-us
+fathom (v.)|To understand after deep thought|I can't fathom why he quit.|FATH-um
+fervent (adj.)|Intensely passionate|He is a fervent supporter of the team.|FUR-vunt
+fickle (adj.)|Changing often without reason|Fickle fans left after one loss.|FIK-ul
+flagrant (adj.)|Shockingly obvious|That was a flagrant foul.|FLAY-grunt
+fortuitous (adj.)|Happening by lucky chance|Our meeting was fortuitous.|for-TOO-ih-tus
+fractious (adj.)|Easily irritated or quarrelsome|The fractious committee argued for hours.|FRAK-shus
+futile (adj.)|Pointless; having no result|Arguing with him is futile.|FYOO-tul
+garrulous (adj.)|Talking a lot|My garrulous aunt talked for an hour.|GAIR-uh-lus
+germane (adj.)|Relevant to the subject|Please keep comments germane to the topic.|jer-MAYN
+gratuitous (adj.)|Unnecessary and unjustified|The movie had gratuitous violence.|gruh-TOO-ih-tus
+guile (n.)|Clever deceit|He won by guile, not strength.|GYL
+gullible (adj.)|Easily fooled|A gullible shopper believed the ad.|GUL-ih-bul
+hackneyed (adj.)|Overused and unoriginal|The speech was full of hackneyed phrases.|HAK-need
+harbinger (n.)|A sign of what is coming|Robins are a harbinger of spring.|HAR-bin-jer
+haughty (adj.)|Arrogantly proud|She gave a haughty look.|HAW-tee
+hegemony (n.)|Dominant control by one group|The empire held hegemony over the region.|hih-JEM-uh-nee
+heterogeneous (adj.)|Made of different kinds|The class is a heterogeneous group.|het-er-uh-JEE-nee-us
+hindsight (n.)|Understanding something after it happened|In hindsight, we should have left earlier.|HYND-syt
+homogeneous (adj.)|All of the same kind|The town was fairly homogeneous.|hoh-muh-JEE-nee-us
+hypothetical (adj.)|Based on an imagined situation|Let's consider a hypothetical case.|hy-puh-THET-ih-kul
+idiosyncrasy (n.)|A personal quirk|Her idiosyncrasy is eating dessert first.|id-ee-oh-SING-kruh-see
+impeccable (adj.)|Flawless|Her manners were impeccable.|im-PEK-uh-bul
+impede (v.)|To slow or block|Fallen trees impeded traffic.|im-PEED
+imperative (adj.)|Absolutely necessary|It is imperative that we act now.|im-PAIR-uh-tiv
+implicit (adj.)|Understood but not stated|There was an implicit threat in his tone.|im-PLIS-it
+impromptu (adj.)|Done without preparation|She gave an impromptu speech.|im-PROMP-too
+inadvertent (adj.)|Not intentional|An inadvertent click deleted the file.|in-ud-VUR-tunt
+incessant (adj.)|Never stopping|The incessant noise gave me a headache.|in-SES-unt
+incongruous (adj.)|Out of place|A neon sign looked incongruous on the old building.|in-KONG-roo-us
+indifferent (adj.)|Having no interest or concern|He seemed indifferent to the outcome.|in-DIF-runt
+indigenous (adj.)|Native to a place|Kangaroos are indigenous to Australia.|in-DIJ-uh-nus
+indignant (adj.)|Angry at unfair treatment|She was indignant at the accusation.|in-DIG-nunt
+indolent (adj.)|Lazy|An indolent afternoon on the couch.|IN-duh-lunt
+inept (adj.)|Clumsy or unskilled|An inept attempt to fix the sink.|in-EPT
+inherent (adj.)|Built in as a basic part|There are inherent risks in climbing.|in-HAIR-unt
+innocuous (adj.)|Harmless|It was an innocuous remark.|ih-NOK-yoo-us
+insidious (adj.)|Harmful in a gradual, sneaky way|An insidious disease, it spread unnoticed.|in-SID-ee-us
+insipid (adj.)|Dull and lacking flavor or interest|The soup was insipid.|in-SIP-id
+insular (adj.)|Isolated; narrow in outlook|An insular community resisted outsiders.|IN-suh-ler
+intrepid (adj.)|Fearless and adventurous|An intrepid explorer crossed the ice.|in-TREP-id
+inundate (v.)|To overwhelm with a flood|We were inundated with emails.|IN-un-dayt
+jargon (n.)|Specialized words few outsiders understand|Legal jargon is hard to follow.|JAR-gun
+jovial (adj.)|Cheerful and friendly|A jovial host greeted everyone.|JOH-vee-ul
+juxtapose (v.)|To place side by side for contrast|The photos juxtapose rich and poor.|JUK-stuh-pohz
+kindle (v.)|To spark or arouse|The book kindled her interest in space.|KIN-dul
+lackluster (adj.)|Lacking energy or shine|A lackluster performance.|LAK-lus-ter
+laconic (adj.)|Using very few words|His laconic reply was just yes.|luh-KON-ik
+lament (v.)|To express sorrow about|She lamented the loss of her old home.|luh-MENT
+languid (adj.)|Slow and relaxed|They spent a languid afternoon by the pool.|LANG-gwid
+latent (adj.)|Existing but hidden|She had a latent talent for music.|LAY-tunt
+laud (v.)|To praise|Critics lauded the novel.|LAWD
+lethargic (adj.)|Sluggish and without energy|I felt lethargic after the big meal.|leh-THAR-jik
+levity (n.)|Humor in a serious moment|A bit of levity eased the tension.|LEV-ih-tee
+lucrative (adj.)|Producing a lot of money|A lucrative contract.|LOO-kruh-tiv
+magnanimous (adj.)|Generous and forgiving|The magnanimous winner praised her rival.|mag-NAN-ih-mus
+malevolent (adj.)|Wishing harm on others|A malevolent glare.|muh-LEV-uh-lunt
+malleable (adj.)|Easily shaped or influenced|Gold is malleable.|MAL-ee-uh-bul
+mandate (n.)|An official order or authority to act|Voters gave her a clear mandate.|MAN-dayt
+maverick (n.)|An independent thinker|The maverick ignored the rules.|MAV-er-ik
+meander (v.)|To wander or wind slowly|The river meanders through the valley.|mee-AN-der
+mediocre (adj.)|Only average|The meal was mediocre.|mee-dee-OH-ker
+melancholy (n.)|A gentle, lingering sadness|Rainy days filled him with melancholy.|MEL-un-kol-ee
+mercurial (adj.)|Changing moods quickly|A mercurial boss, he was hard to read.|mer-KYOOR-ee-ul
+mollify (v.)|To calm someone's anger|She mollified the customer with a refund.|MOL-ih-fy
+momentous (adj.)|Of great importance|A momentous decision.|moh-MEN-tus
+morose (adj.)|Gloomy and sullen|He sat morose in the corner.|muh-ROHS
+myriad (adj.)|Countless|There are myriad ways to solve it.|MIR-ee-ud
+nebulous (adj.)|Vague and unclear|The plan was still nebulous.|NEB-yuh-lus
+nefarious (adj.)|Wicked|A nefarious scheme.|nih-FAIR-ee-us
+nonchalant (adj.)|Casually calm and unbothered|He stayed nonchalant despite the chaos.|non-shuh-LONT
+novice (n.)|A beginner|A novice at chess.|NOV-is
+nuanced (adj.)|Having subtle differences|A nuanced view of the issue.|NOO-ahnst
+oblivious (adj.)|Unaware of what is happening|Oblivious to the noise, she kept reading.|uh-BLIV-ee-us
+obscure (adj.)|Not well known or hard to understand|An obscure poet.|ub-SKYOOR
+obsequious (adj.)|Overly eager to please|The obsequious waiter bowed constantly.|ub-SEE-kwee-us
+obstinate (adj.)|Stubborn|An obstinate child refusing dinner.|OB-stih-nit
+ominous (adj.)|Suggesting something bad will happen|Dark clouds looked ominous.|OM-ih-nus
+opaque (adj.)|Not clear; hard to see through or understand|The company's rules are opaque.|oh-PAYK
+opportune (adj.)|Well timed|An opportune moment to ask.|op-er-TOON
+opulent (adj.)|Richly luxurious|An opulent ballroom.|OP-yuh-lunt
+ostensibly (adv.)|Apparently, but perhaps not truly|He left ostensibly to get coffee.|ah-STEN-sih-blee
+ostentatious (adj.)|Showy in order to impress|An ostentatious gold watch.|os-ten-TAY-shus
+overt (adj.)|Done openly|An overt act of kindness.|oh-VURT
+pandemonium (n.)|Wild uproar|Pandemonium broke out when the lights went off.|pan-duh-MOH-nee-um
+paradigm (n.)|A typical model or pattern|A paradigm shift in medicine.|PAIR-uh-dym
+paragon (n.)|A perfect example|She's a paragon of patience.|PAIR-uh-gon
+paramount (adj.)|Most important|Safety is paramount.|PAIR-uh-mount
+partisan (adj.)|Strongly loyal to one side|A partisan crowd cheered.|PAR-tih-zun
+paucity (n.)|A small amount|A paucity of evidence.|PAW-sih-tee
+pejorative (adj.)|Expressing disapproval|A pejorative nickname.|pih-JOR-uh-tiv
+penchant (n.)|A strong liking|He has a penchant for puns.|PEN-chunt
+perfunctory (adj.)|Done as routine without care|A perfunctory greeting.|per-FUNK-tuh-ree
+peripheral (adj.)|On the edge; not central|A peripheral issue.|puh-RIF-er-ul
+pernicious (adj.)|Gradually and subtly harmful|The pernicious effects of stress.|per-NISH-us
+perpetuate (v.)|To make last|Myths perpetuate stereotypes.|per-PECH-oo-ayt
+pertinent (adj.)|Relevant|A pertinent question.|PUR-tih-nunt
+placate (v.)|To soothe or calm|He tried to placate the angry crowd.|PLAY-kayt
+platitude (n.)|A dull, overused remark|He offered the platitude that everything happens for a reason.|PLAT-ih-tood
+plethora (n.)|An excessive amount|A plethora of options.|PLETH-er-uh
+poignant (adj.)|Deeply moving|A poignant farewell scene.|POYN-yunt
+ponder (v.)|To think carefully|She pondered her next move.|PON-der
+precarious (adj.)|Unstable; risky|A precarious ledge.|prih-KAIR-ee-us
+precedent (n.)|An earlier example used as a guide|The ruling set a precedent.|PRES-ih-dunt
+preclude (v.)|To make impossible|A knee injury precluded him from playing.|prih-KLOOD
+predicament (n.)|A difficult situation|We're in a real predicament.|prih-DIK-uh-munt
+predilection (n.)|A preference|A predilection for spicy food.|pred-ih-LEK-shun
+prerogative (n.)|A special right or privilege|It's my prerogative to decide.|prih-ROG-uh-tiv
+pretentious (adj.)|Trying to seem more important than you are|A pretentious menu full of fancy names.|prih-TEN-shus
+prevalent (adj.)|Widespread|Colds are prevalent in winter.|PREV-uh-lunt
+procrastinate (v.)|To put off doing things|Stop procrastinating and start.|proh-KRAS-tih-nayt
+prodigious (adj.)|Impressively large|A prodigious memory.|pruh-DIJ-us
+profound (adj.)|Very deep or intense|A profound insight.|pruh-FOUND
+proliferate (v.)|To increase rapidly|Coffee shops proliferate downtown.|pruh-LIF-er-ayt
+propensity (n.)|A natural tendency|A propensity to worry.|pruh-PEN-sih-tee
+propriety (n.)|Proper behavior|A breach of propriety.|pruh-PRY-ih-tee
+provincial (adj.)|Narrow-minded; unsophisticated|A provincial attitude.|pruh-VIN-shul
+prowess (n.)|Great skill|Her prowess on the court.|PROW-es
+puerile (adj.)|Childish|A puerile joke.|PYOOR-ul
+pugnacious (adj.)|Eager to argue or fight|A pugnacious attitude.|pug-NAY-shus
+punctilious (adj.)|Very careful about correct behavior|A punctilious host.|punk-TIL-ee-us
+quandary (n.)|A state of uncertainty over what to do|I'm in a quandary about the job offer.|KWON-duh-ree
+querulous (adj.)|Complaining|A querulous tone.|KWAIR-uh-lus
+quixotic (adj.)|Idealistic but impractical|A quixotic quest to fix every road.|kwik-SOT-ik
+ramification (n.)|A complicated consequence|Think about the ramifications before you sign.|ram-ih-fih-KAY-shun
+rancor (n.)|Deep bitterness|Years of rancor.|RANG-ker
+rapport (n.)|A close, harmonious relationship|The teacher built rapport with her students.|ra-POR
+rebuke (v.)|To express sharp disapproval|He rebuked them for the delay.|rih-BYOOK
+recalcitrant (adj.)|Stubbornly resisting authority|A recalcitrant child.|rih-KAL-sih-trunt
+reciprocate (v.)|To respond in kind|She reciprocated the kindness.|rih-SIP-ruh-kayt
+reclusive (adj.)|Avoiding other people|A reclusive author.|rih-KLOO-siv
+redundant (adj.)|Unnecessary because repeated|Delete the redundant sentence.|rih-DUN-dunt
+refute (v.)|To prove wrong|The data refute that theory.|rih-FYOOT
+relegate (v.)|To assign to a lower position|He was relegated to the bench.|REL-uh-gayt
+relinquish (v.)|To give up|She relinquished her seat.|rih-LING-kwish
+remorse (n.)|Deep regret|He showed remorse.|rih-MORS
+renounce (v.)|To formally give up|He renounced his title.|rih-NOWNS
+reprehensible (adj.)|Deserving blame|Reprehensible behavior.|rep-rih-HEN-sih-bul
+reprieve (n.)|A delay of a punishment or problem|A brief reprieve from work.|rih-PREEV
+repudiate (v.)|To reject|She repudiated the claim.|rih-PYOO-dee-ayt
+resolute (adj.)|Firmly determined|A resolute leader.|REZ-uh-loot
+respite (n.)|A short break|A brief respite from the heat.|RES-pit
+reverent (adj.)|Showing deep respect|A reverent silence.|REV-er-unt
+rhetoric (n.)|Language used to persuade|Campaign rhetoric.|RET-er-ik
+rudimentary (adj.)|Basic|A rudimentary understanding.|roo-duh-MEN-tuh-ree
+ruminate (v.)|To think deeply over and over|He ruminated on his mistake.|ROO-mih-nayt
+sagacious (adj.)|Wise|A sagacious advisor.|suh-GAY-shus
+salient (adj.)|Most noticeable or important|The salient points of the report.|SAY-lee-unt
+sanguine (adj.)|Optimistic|She's sanguine about the future.|SANG-gwin
+sardonic (adj.)|Mocking with dry humor|A sardonic smile.|sar-DON-ik
+satiate (v.)|To satisfy fully|Dinner satiated them.|SAY-shee-ayt
+scant (adj.)|Barely enough|There is scant evidence.|SKANT
+scrupulous (adj.)|Careful and honest about doing right|A scrupulous accountant.|SKROO-pyuh-lus
+serendipity (n.)|A lucky discovery by chance|Finding the book was pure serendipity.|sair-un-DIP-ih-tee
+serene (adj.)|Calm and peaceful|A serene lake.|suh-REEN
+skeptical (adj.)|Doubtful|I'm skeptical of miracle cures.|SKEP-tih-kul
+solace (n.)|Comfort in sadness|She found solace in music.|SOL-is
+solicit (v.)|To ask for|They solicited donations.|suh-LIS-it
+solitary (adj.)|Alone|A solitary walk.|SOL-ih-tair-ee
+sporadic (adj.)|Happening now and then|Sporadic rain.|spuh-RAD-ik
+spurious (adj.)|False or not genuine|A spurious claim.|SPYOOR-ee-us
+squander (v.)|To waste|Don't squander your chance.|SKWON-der
+stagnant (adj.)|Not flowing or developing|A stagnant pond.|STAG-nunt
+staunch (adj.)|Loyal and firm|A staunch supporter.|STAWNCH
+stigma (n.)|A mark of shame|The stigma of failure.|STIG-muh
+stoic (adj.)|Calmly enduring hardship|He remained stoic.|STOH-ik
+stringent (adj.)|Strict|Stringent safety rules.|STRIN-junt
+subtle (adj.)|Not obvious; delicate|A subtle hint.|SUT-ul
+succinct (adj.)|Briefly and clearly expressed|A succinct summary.|suk-SINKT
+superfluous (adj.)|More than needed|Superfluous details.|soo-PUR-floo-us
+supplant (v.)|To replace|Email supplanted letters.|suh-PLANT
+surreptitious (adj.)|Secret; done to avoid notice|A surreptitious glance at his phone.|sur-up-TISH-us
+sycophant (n.)|A person who flatters to gain favor|The boss was surrounded by sycophants.|SIK-uh-funt
+tacit (adj.)|Understood without being said|Tacit approval.|TAS-it
+taciturn (adj.)|Reserved in speech|A taciturn man.|TAS-ih-turn
+tangible (adj.)|Real enough to be touched or measured|Tangible results.|TAN-juh-bul
+tantamount (adj.)|Equivalent in effect|Silence was tantamount to consent.|TAN-tuh-mount
+tedious (adj.)|Tiresome and boring|A tedious task.|TEE-dee-us
+temerity (n.)|Reckless boldness|He had the temerity to complain.|tuh-MAIR-ih-tee
+tentative (adj.)|Not certain or final|Tentative plans.|TEN-tuh-tiv
+tenuous (adj.)|Weak or thin|A tenuous connection.|TEN-yoo-us
+terse (adj.)|Brief to the point of rudeness|A terse reply.|TURS
+thwart (v.)|To prevent from succeeding|Rain thwarted our picnic.|THWORT
+transient (adj.)|Lasting only briefly|Transient fame.|TRAN-shunt
+trepidation (n.)|Nervous fear|She entered with trepidation.|trep-ih-DAY-shun
+trite (adj.)|Overused and unoriginal|A trite slogan.|TRYT
+truculent (adj.)|Aggressively defiant|A truculent teenager.|TRUK-yuh-lunt
+unequivocal (adj.)|Leaving no doubt|An unequivocal yes.|un-ih-KWIV-uh-kul
+unwieldy (adj.)|Awkward to handle because of size|An unwieldy spreadsheet.|un-WEEL-dee
+usurp (v.)|To take power without right|He tried to usurp the throne.|yoo-SURP
+vacillate (v.)|To go back and forth in deciding|She vacillated between the two offers.|VAS-uh-layt
+vehement (adj.)|Forceful and intense|A vehement denial.|VEE-uh-munt
+venerate (v.)|To regard with deep respect|They venerate their elders.|VEN-er-ayt
+veracity (n.)|Truthfulness|Check the veracity of the claim.|vuh-RAS-ih-tee
+vex (v.)|To annoy or trouble|The problem vexed him.|VEKS
+viable (adj.)|Capable of working or succeeding|A viable plan.|VY-uh-bul
+vigilant (adj.)|Watchful for danger|Stay vigilant.|VIJ-ih-lunt
+vindicate (v.)|To clear of doubt or blame; to prove right|The results vindicated her theory.|VIN-dih-kayt
+vindictive (adj.)|Eager for revenge|A vindictive rival.|vin-DIK-tiv
+virulent (adj.)|Extremely harmful or bitter|A virulent strain of flu.|VIR-yuh-lunt
+volatile (adj.)|Likely to change suddenly|Volatile markets.|VOL-uh-tul
+voracious (adj.)|Having a huge appetite|A voracious reader.|vuh-RAY-shus
+wane (v.)|To gradually decrease|Interest waned.|WAYN
+wary (adj.)|Cautious|Wary of strangers.|WAIR-ee
+wistful (adj.)|Quietly longing|A wistful smile.|WIST-ful
+zeal (n.)|Great energy for a cause|He worked with zeal.|ZEEL
+zenith (n.)|The highest point|At the zenith of her career.|ZEE-nith`);
+const VOCAB_B = vocabParse(`abecedarian (adj.)|Arranged alphabetically; or a beginner learning the basics|An abecedarian picture book taught the letters one by one.|ay-bee-see-DAIR-ee-un
+absquatulate (v.)|To leave suddenly (humorous)|He absquatulated before the bill arrived.|ab-SKWOCH-uh-layt
+agelast (n.)|A person who never laughs|The agelast sat stone-faced through the comedy show.|AJ-uh-last
+amanuensis (n.)|A person who writes down what another dictates|The blind poet relied on an amanuensis.|uh-man-yoo-EN-sis
+antediluvian (adj.)|Hopelessly old-fashioned; literally before the flood|His antediluvian phone weighed a pound.|an-tee-dih-LOO-vee-un
+apricity (n.)|The warmth of the sun in winter|She stood in the apricity of the cold February sun.|uh-PRIS-ih-tee
+argot (n.)|The slang of a particular group|Sailors have an argot all their own.|AR-goh
+asperity (n.)|Harshness of tone or manner|She answered with some asperity.|as-PAIR-ih-tee
+auspicious (adj.)|Suggesting future success|It was an auspicious start to the season.|aw-SPISH-us
+bailiwick (n.)|Your particular area of expertise or interest|Baking bread is my bailiwick.|BAY-lih-wik
+balderdash (n.)|Utter nonsense|Oh, balderdash, that never happened.|BAWL-der-dash
+bamboozle (v.)|To trick or confuse|The salesman tried to bamboozle us.|bam-BOO-zul
+bedizen (v.)|To dress in a showy, gaudy way|The parade floats were bedizened with ribbons.|bih-DY-zun
+bibliophile (n.)|A person who loves books|The bibliophile could not leave the shop empty-handed.|BIB-lee-oh-fyl
+blandishment (n.)|Flattery used to persuade|He ignored their blandishments and said no.|BLAN-dish-munt
+blithe (adj.)|Cheerfully carefree|She gave a blithe wave and strolled off.|BLYTH
+borborygmus (n.)|A rumbling noise in the stomach|A borborygmus echoed through the silent library.|bor-buh-RIG-mus
+bowdlerize (v.)|To remove parts of a text deemed offensive|The old edition was bowdlerized for children.|BOWD-luh-ryz
+brouhaha (n.)|A noisy fuss over something|There was a brouhaha over the parking rules.|BROO-hah-hah
+bucolic (adj.)|Charmingly rural and peaceful|They moved to a bucolic village with sheep.|byoo-KOL-ik
+bumptious (adj.)|Annoyingly self-important|A bumptious young man cut in line.|BUMP-shus
+cacography (n.)|Bad handwriting or spelling|His notes were pure cacography.|kuh-KOG-ruh-fee
+callow (adj.)|Young and inexperienced|A callow intern, he fumbled the coffee order.|KAL-oh
+cantankerous (adj.)|Bad-tempered and argumentative|A cantankerous old goat blocked the path.|kan-TANG-ker-us
+cattywampus (adj.)|Askew or crooked (informal)|The picture hung cattywampus on the wall.|kat-ee-WOM-pus
+chiaroscuro (n.)|Strong contrast of light and dark in art|The painting's chiaroscuro made the face glow.|kee-ar-uh-SKYOOR-oh
+chicanery (n.)|Clever trickery|The deal was won by chicanery.|shih-KAY-nuh-ree
+cloy (v.)|To become sickening through too much sweetness|The frosting began to cloy after a few bites.|KLOY
+cockamamie (adj.)|Ridiculous or far-fetched (informal)|He came up with a cockamamie plan.|kok-uh-MAY-mee
+cogitate (v.)|To think deeply|She sat and cogitated over the puzzle.|KOJ-ih-tayt
+collywobbles (n.)|A stomachache or nervous queasiness|Before the recital I got the collywobbles.|KOL-ee-wob-ulz
+comeuppance (n.)|A punishment someone deserves|The cheater finally got his comeuppance.|kum-UP-uns
+concatenate (v.)|To link things together in a chain|The program concatenates the two lists.|kon-KAT-uh-nayt
+contumely (n.)|Insulting, scornful language|He endured contumely with grace.|KON-too-mih-lee
+cornucopia (n.)|An overflowing abundance|The market was a cornucopia of fruit.|kor-nuh-KOH-pee-uh
+crepuscular (adj.)|Relating to twilight|Deer are crepuscular, active at dawn and dusk.|krih-PUS-kyuh-ler
+crestfallen (adj.)|Sad and disappointed|She looked crestfallen when the rain began.|KREST-faw-lun
+curmudgeon (n.)|A grumpy, stubborn person|The curmudgeon complained about the music.|ker-MUJ-un
+dalliance (n.)|A casual, passing involvement|A brief dalliance with the guitar.|DAL-ee-uns
+dapper (adj.)|Neat, stylish and smart-looking|He looked dapper in his new suit.|DAP-er
+defenestrate (v.)|To throw someone out of a window|The cartoon villain tried to defenestrate the hero.|dee-FEN-ih-strayt
+denouement (n.)|The final resolution of a story|The denouement tied up every loose end.|day-noo-MAHN
+desultory (adj.)|Lacking a plan; aimless|They made desultory small talk.|DES-ul-tor-ee
+dilettante (n.)|Someone who dabbles without serious commitment|A dilettante, she tried painting, then pottery.|DIL-ih-tahnt
+discombobulate (v.)|To confuse or fluster|The loud noise discombobulated him.|dis-kum-BOB-yuh-layt
+doldrums (n.)|A state of low spirits or stagnation|The business was stuck in the doldrums.|DOHL-drumz
+dulcet (adj.)|Sweet and soothing to hear|The dulcet tones of a cello.|DUL-sit
+effulgent (adj.)|Shining brilliantly|An effulgent sunrise lit the valley.|ih-FUL-junt
+egregious (adj.)|Outstandingly bad|An egregious error in the report.|ih-GREE-jus
+eldritch (adj.)|Weird and eerie|An eldritch glow came from the swamp.|EL-drich
+eleemosynary (adj.)|Relating to charity|An eleemosynary foundation fed the hungry.|el-ih-MOS-uh-nair-ee
+empyrean (n.)|The highest heaven; the sky|Stars glittered in the empyrean.|em-pih-REE-un
+ennui (n.)|Listless boredom|A rainy Sunday brought on ennui.|ahn-WEE
+ephemera (n.)|Items meant to be useful only briefly|He collects old tickets and other ephemera.|ih-FEM-er-uh
+epiphany (n.)|A sudden moment of insight|She had an epiphany in the shower.|ih-PIF-uh-nee
+ersatz (adj.)|Artificial; an inferior substitute|Ersatz coffee made from roasted barley.|ER-sots
+eschew (v.)|To deliberately avoid|He eschews sugar entirely.|es-CHOO
+evanescent (adj.)|Quickly fading from sight or memory|The evanescent rainbow was gone in minutes.|ev-uh-NES-unt
+exigent (adj.)|Urgent; demanding immediate action|Exigent circumstances called for fast action.|EK-sih-junt
+fanfaronade (n.)|Loud, boastful talk|His fanfaronade fooled no one.|fan-fair-uh-NAYD
+farrago (n.)|A confused mixture|The essay was a farrago of half-formed ideas.|fuh-RAH-goh
+fecund (adj.)|Fertile; producing much|A fecund garden overflowing with tomatoes.|FEE-kund
+felicitous (adj.)|Well chosen and apt|A felicitous phrase captured the mood.|fih-LIS-ih-tus
+festoon (v.)|To decorate with hanging chains or garlands|They festooned the hall with lights.|fes-TOON
+flaneur (n.)|A person who strolls about idly, observing|A flaneur, he wandered the old streets all day.|flah-NUR
+flibbertigibbet (n.)|A flighty, chattering person|Don't be such a flibbertigibbet.|FLIB-er-tee-jib-it
+floccinaucinihilipilification (n.)|The habit of judging something to be worthless|His floccinaucinihilipilification of art annoyed us.|flok-sih-naw-sih-NY-hil-ih-pil-ih-fih-KAY-shun
+fulminate (v.)|To protest loudly and angrily|He fulminated against the new rule.|FUL-mih-nayt
+fusty (adj.)|Smelling stale or musty; old-fashioned|A fusty room full of old books.|FUS-tee
+gallimaufry (n.)|A jumbled mixture|A gallimaufry of styles filled the shop.|gal-ih-MAW-free
+gambol (v.)|To skip about playfully|Lambs gambol in the spring fields.|GAM-bul
+gasconade (n.)|Extravagant boasting|His gasconade about fishing was endless.|gas-kuh-NAYD
+gobbledygook (n.)|Confusing, meaningless jargon|The contract was pure gobbledygook.|GOB-ul-dee-gook
+gossamer (n.)|Something extremely light and delicate|Gossamer threads of spider silk.|GOS-uh-mer
+grandiloquent (adj.)|Pompous in speech|The grandiloquent speech went on for an hour.|gran-DIL-uh-kwunt
+grimalkin (n.)|An old cat (especially a female)|The grimalkin dozed by the fire.|grih-MAL-kin
+halcyon (adj.)|Calm, peaceful and happy|She recalled the halcyon days of summer.|HAL-see-un
+hapless (adj.)|Unlucky|The hapless hero tripped again.|HAP-lis
+harrumph (v.)|To make a disapproving noise|He harrumphed and walked off.|huh-RUMF
+hirsute (adj.)|Hairy|A hirsute man with a huge beard.|HUR-soot
+hoi polloi (n.)|The common people (often said with disdain)|He shunned the hoi polloi at the fair.|hoy puh-LOY
+hoodwink (v.)|To deceive or trick|Don't let anyone hoodwink you.|HOOD-wink
+hubris (n.)|Excessive pride|His hubris led to his downfall.|HYOO-bris
+hullabaloo (n.)|A loud commotion|The whole hullabaloo was over a lost mitten.|hul-uh-buh-LOO
+ignominious (adj.)|Deserving shame; humiliating|An ignominious defeat.|ig-nuh-MIN-ee-us
+imbroglio (n.)|A tangled, confusing situation|A legal imbroglio kept them in court for years.|im-BROHL-yoh
+impecunious (adj.)|Having little or no money|An impecunious student living on noodles.|im-pih-KYOO-nee-us
+inchoate (adj.)|Just begun; not fully formed|An inchoate idea for a novel.|in-KOH-it
+ineffable (adj.)|Too great to be put into words|The ineffable beauty of the sunrise.|in-EF-uh-bul
+ingenuous (adj.)|Innocent and honest|An ingenuous question from a child.|in-JEN-yoo-us
+inimitable (adj.)|So unique it cannot be copied|Her inimitable style.|in-IM-ih-tuh-bul
+inkling (n.)|A slight hint or suspicion|I had an inkling that something was up.|INK-ling
+insouciant (adj.)|Casually carefree|He strolled in with an insouciant grin.|in-SOO-see-unt
+intransigent (adj.)|Refusing to compromise|An intransigent negotiator.|in-TRAN-sih-junt
+inveigle (v.)|To win over by flattery|She inveigled him into joining the club.|in-VAY-gul
+irascible (adj.)|Easily angered|An irascible old professor.|ih-RAS-ih-bul
+jejune (adj.)|Naive and simplistic; dull|A jejune argument.|jih-JOON
+jocund (adj.)|Cheerful and merry|A jocund laugh rang out.|JOK-und
+kerfuffle (n.)|A fuss or commotion|A kerfuffle broke out over the last slice.|ker-FUF-ul
+kismet (n.)|Fate or destiny|It felt like kismet that we met.|KIZ-met
+knell (n.)|The sound of a bell, especially for a death|The knell tolled slowly.|NEL
+lachrymose (adj.)|Tearful; given to weeping|A lachrymose farewell at the airport.|LAK-rih-mohs
+lackadaisical (adj.)|Lacking energy or enthusiasm|A lackadaisical effort.|lak-uh-DAY-zih-kul
+lagniappe (n.)|A small bonus gift|The baker added a free cookie as lagniappe.|LAN-yap
+limerence (n.)|The intense, obsessive state of infatuation|He spent a year in limerence for his classmate.|LIM-er-uns
+lissome (adj.)|Slim, supple and graceful|A lissome dancer.|LIS-um
+litany (n.)|A long, repetitive list|He recited a litany of complaints.|LIT-uh-nee
+logorrhea (n.)|Excessive, uncontrollable talking|His logorrhea exhausted the room.|log-uh-REE-uh
+lollygag (v.)|To dawdle or waste time|Quit lollygagging and get your shoes on.|LOL-ee-gag
+loquacious (adj.)|Very talkative|A loquacious guide who never paused.|loh-KWAY-shus
+lugubrious (adj.)|Mournful and gloomy|A lugubrious expression.|luh-GOO-bree-us
+macabre (adj.)|Disturbing because it involves death|A macabre tale told around the fire.|muh-KAH-bruh
+machination (n.)|A clever, secret scheme|The machinations of a scheming rival.|mak-ih-NAY-shun
+malapropism (n.)|The mistaken use of a similar-sounding word|Saying pacific when you mean specific is a malapropism.|MAL-uh-prop-iz-um
+malarkey (n.)|Nonsense|That's a bunch of malarkey.|muh-LAR-kee
+mellifluous (adj.)|Sweet and smooth to hear|A mellifluous voice read the story.|muh-LIF-loo-us
+mendacious (adj.)|Not telling the truth|A mendacious witness.|men-DAY-shus
+mephitic (adj.)|Foul-smelling|A mephitic odor drifted from the pond.|muh-FIT-ik
+minutiae (n.)|Small, precise details|She worried about every minutiae of the plan.|mih-NOO-shee-ee
+misanthrope (n.)|A person who dislikes people|The misanthrope lived alone on the hill.|MIS-un-throhp
+mizzle (n.)|A light, misty drizzle|A fine mizzle hung over the harbor.|MIZ-ul
+mondegreen (n.)|A misheard word or lyric|I sang kiss this guy: a classic mondegreen.|MON-dih-green
+mugwump (n.)|A person who stays neutral or aloof|A mugwump on every issue.|MUG-wump
+mumpsimus (n.)|Stubborn adherence to an old error|He clung to his mumpsimus despite the evidence.|MUMP-sih-mus
+nadir (n.)|The lowest point|Sales hit their nadir in January.|NAY-der
+natter (v.)|To chat idly|They nattered over tea for hours.|NAT-er
+nepenthe (n.)|Something that eases sorrow|Music was her nepenthe.|nih-PEN-thee
+nincompoop (n.)|A silly or foolish person|Don't be such a nincompoop.|NIN-kum-poop
+noisome (adj.)|Foul-smelling or very unpleasant|A noisome swamp.|NOY-sum
+nugatory (adj.)|Of no value|A nugatory amount of evidence.|NOO-guh-tor-ee
+obfuscate (v.)|To make unclear or confusing|Legal jargon can obfuscate the facts.|OB-fus-kayt
+obstreperous (adj.)|Noisy and difficult to control|An obstreperous crowd.|ub-STREP-er-us
+oleaginous (adj.)|Oily; excessively smooth or flattering|An oleaginous salesman.|oh-lee-AJ-ih-nus
+onerous (adj.)|Burdensome|An onerous task.|ON-er-us
+opprobrium (n.)|Harsh public criticism|The decision brought opprobrium.|uh-PROH-bree-um
+orotund (adj.)|Full and rich in voice; pompous|An orotund announcer.|OR-uh-tund
+ossify (v.)|To harden or become rigid|Bad habits can ossify with age.|OS-ih-fy
+palaver (n.)|Long, idle talk|All that palaver over nothing.|puh-LAV-er
+palimpsest (n.)|Something reused while still showing traces of the past|The city is a palimpsest of old streets.|PAL-imp-sest
+panacea (n.)|A supposed cure for everything|There is no panacea for stress.|pan-uh-SEE-uh
+panoply (n.)|An impressive collection or display|A panoply of colorful kites.|PAN-uh-plee
+parsimonious (adj.)|Extremely unwilling to spend|A parsimonious host who served water.|par-sih-MOH-nee-us
+pastiche (n.)|A work imitating the style of others|The film is a pastiche of old westerns.|pas-TEESH
+peccadillo (n.)|A small, forgivable fault|Leaving socks on the floor is a minor peccadillo.|pek-uh-DIL-oh
+pedantic (adj.)|Overly fussy about small rules or details|A pedantic correction of my grammar.|puh-DAN-tik
+pell-mell (adv.)|In a hurried, disorderly way|The kids ran pell-mell into the yard.|pel-MEL
+penumbra (n.)|A partial shadow|The moon passed into the Earth's penumbra.|pih-NUM-bruh
+peregrinate (v.)|To travel from place to place|They peregrinated across Europe.|PAIR-ih-grih-nayt
+perspicacious (adj.)|Having a ready insight|A perspicacious reader spotted the clue.|pur-spih-KAY-shus
+petrichor (n.)|The pleasant smell of rain on dry earth|We savored the petrichor after the storm.|PET-rih-kor
+phantasmagoria (n.)|A dreamlike, ever-changing sequence of images|The parade was a phantasmagoria of lights.|fan-taz-muh-GOR-ee-uh
+philistine (n.)|A person indifferent to art and culture|He's no philistine; he loves opera.|FIL-ih-steen
+piffle (n.)|Nonsense|What piffle!|PIF-ul
+pique (n.)|A feeling of irritated resentment|She left in a fit of pique.|PEEK
+plangent (adj.)|Loud, mournful and resonant|The plangent tolling of a bell.|PLAN-junt
+portmanteau (n.)|A word blending two others|Brunch is a portmanteau of breakfast and lunch.|port-MAN-toh
+posit (v.)|To put forward as a basis for argument|I posit that sleep matters most.|POZ-it
+prattle (v.)|To talk at length about unimportant things|The toddler prattled all the way home.|PRAT-ul
+prestidigitation (n.)|Sleight of hand; magic tricks|Her prestidigitation delighted the children.|pres-tih-dij-ih-TAY-shun
+promulgate (v.)|To announce or spread widely|The ministry promulgated new rules.|PROM-ul-gayt
+propitious (adj.)|Giving a good chance of success|A propitious moment to launch.|pruh-PISH-us
+pulchritude (n.)|Physical beauty|The pulchritude of the sunset.|PUL-krih-tood
+pusillanimous (adj.)|Timid and lacking courage|A pusillanimous reply.|pyoo-suh-LAN-ih-mus
+quaff (v.)|To drink heartily|They quaffed lemonade after the race.|KWOF
+quagmire (n.)|A hard-to-escape difficult situation|The project became a quagmire.|KWAG-myr
+quibble (v.)|To argue over small things|Let's not quibble over pennies.|KWIB-ul
+quiescent (adj.)|Quiet and inactive|The volcano lay quiescent.|kwee-ES-unt
+quintessential (adj.)|The most perfect example of something|A quintessential small town.|kwin-tuh-SEN-shul
+quotidian (adj.)|Ordinary; of every day|The quotidian routines of daily life.|kwoh-TID-ee-un
+rakish (adj.)|Dashingly stylish and a bit roguish|He wore a hat at a rakish angle.|RAY-kish
+rambunctious (adj.)|Wildly energetic and noisy|A rambunctious puppy.|ram-BUNK-shus
+rapscallion (n.)|A mischievous rascal|You little rapscallion!|rap-SKAL-yun
+recondite (adj.)|Little known; deep and hard to grasp|A recondite branch of mathematics.|REK-un-dyt
+recrudescence (n.)|A fresh outbreak after a quiet spell|A recrudescence of the flu.|ree-kroo-DES-uns
+redolent (adj.)|Strongly smelling of or suggesting something|A kitchen redolent of garlic.|RED-uh-lunt
+refulgent (adj.)|Shining brightly|Refulgent in her gold dress.|rih-FUL-junt
+remonstrate (v.)|To protest or object in an argument|He remonstrated with the referee.|rih-MON-strayt
+repartee (n.)|Quick, witty conversation|Their repartee kept the party lively.|rep-er-TEE
+ribald (adj.)|Humorous in a rude or coarse way|A ribald song.|RIB-uld
+rigmarole (n.)|A long, confusing process|The rigmarole of getting a permit.|RIG-muh-rohl
+saccharine (adj.)|Sickeningly sweet|A saccharine movie ending.|SAK-uh-rin
+salmagundi (n.)|A mixture or medley|The menu was a salmagundi of flavors.|sal-muh-GUN-dee
+sanctimonious (adj.)|Making a show of being morally superior|Her sanctimonious lecture annoyed everyone.|sank-tih-MOH-nee-us
+sartorial (adj.)|Relating to clothing and tailoring|His sartorial choices were always bold.|sar-TOR-ee-ul
+scintilla (n.)|A tiny trace|There wasn't a scintilla of doubt.|sin-TIL-uh
+sedulous (adj.)|Persevering and diligent|A sedulous student.|SEJ-uh-lus
+sesquipedalian (adj.)|Fond of long words|A sesquipedalian professor.|ses-kwih-pih-DAYL-yun
+shenanigans (n.)|Mischievous or deceitful behavior|No shenanigans on the road trip, kids.|shuh-NAN-ih-gunz
+sibilant (adj.)|Making a hissing sound|Sibilant whispers filled the hall.|SIB-uh-lunt
+skedaddle (v.)|To run away quickly|The kids skedaddled when they heard the bell.|skih-DAD-ul
+slapdash (adj.)|Done carelessly and hurriedly|A slapdash paint job.|SLAP-dash
+sobriquet (n.)|A nickname|His sobriquet was Lucky.|SOH-brih-kay
+somnolent (adj.)|Sleepy|A somnolent afternoon.|SOM-nuh-lunt
+sonorous (adj.)|Deep and full in sound|A sonorous voice.|SON-er-us
+soporific (adj.)|Making you sleepy|The lecture was soporific.|sop-uh-RIF-ik
+spelunker (n.)|A person who explores caves|The spelunker squeezed through the tunnel.|spih-LUNG-ker
+splendiferous (adj.)|Splendid (humorous)|A splendiferous feast.|splen-DIF-er-us
+stentorian (adj.)|Very loud and powerful|His stentorian voice carried across the field.|sten-TOR-ee-un
+susurrus (n.)|A soft whispering or rustling sound|The susurrus of leaves in the breeze.|soo-SUR-us
+svelte (adj.)|Slender and elegant|A svelte silhouette.|SVELT
+syzygy (n.)|An alignment of three celestial bodies|The syzygy of sun, moon and Earth.|SIZ-uh-jee
+taradiddle (n.)|A petty lie|He told a taradiddle about the missing cookie.|TAIR-uh-did-ul
+terpsichorean (adj.)|Relating to dance|Her terpsichorean talents amazed us.|turp-sih-kuh-REE-un
+tintinnabulation (n.)|The ringing or tinkling of bells|The tintinnabulation of wind chimes.|tin-tih-nab-yuh-LAY-shun
+torpid (adj.)|Sluggish or inactive|A torpid lizard on a cold rock.|TOR-pid
+tortuous (adj.)|Full of twists and turns|A tortuous mountain road.|TOR-choo-us
+traipse (v.)|To walk about wearily|We traipsed through the mall all day.|TRAYPS
+trenchant (adj.)|Sharp and incisive|Trenchant criticism.|TREN-chunt
+turpitude (n.)|Wicked, shameful behavior|Moral turpitude.|TUR-pih-tood
+ululate (v.)|To howl or wail|The crowd ululated with joy.|UL-yuh-layt
+umbrage (n.)|Offense or resentment|She took umbrage at the remark.|UM-brij
+unctuous (adj.)|Excessively smooth and flattering|An unctuous salesman.|UNK-choo-us
+vapid (adj.)|Lacking flavor or interest|A vapid conversation.|VAP-id
+variegated (adj.)|Marked with patches of different colors|A variegated leaf.|VAIR-ee-uh-gay-tid
+verisimilitude (n.)|The appearance of being real|The novel has great verisimilitude.|vair-ih-sih-MIL-ih-tood
+vernal (adj.)|Relating to spring|The vernal equinox.|VUR-nul
+vertiginous (adj.)|Causing dizziness, especially from height|A vertiginous cliff path.|ver-TIJ-ih-nus
+vicissitude (n.)|A change of circumstances, often unwelcome|The vicissitudes of life.|vih-SIS-ih-tood
+vituperative (adj.)|Harsh and abusive|A vituperative rant.|vy-TOO-per-uh-tiv
+vociferous (adj.)|Loud and forceful in expressing views|A vociferous critic.|voh-SIF-er-us
+widdershins (adv.)|In a counterclockwise direction|They walked widdershins around the stone.|WID-er-shinz
+winsome (adj.)|Charming and appealing|A winsome smile.|WIN-sum
+zeitgeist (n.)|The spirit of an era|The film captured the zeitgeist.|ZYT-gyst
+zephyr (n.)|A soft, gentle breeze|A warm zephyr stirred the curtains.|ZEF-er`);
+const VOCAB = [...VOCAB_A,...VOCAB_B].sort((x,y)=>x[0].localeCompare(y[0]));
+const VOCAB_RARE = new Set(VOCAB_B.map(c=>c[0]));
+
 const BUILTIN = [
   {id:"planets", name:"Planets from the Sun", emoji:"🪐", ordered:true, builtin:true,
    items:["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]},
@@ -383,6 +955,8 @@ const BUILTIN = [
    note:"Greetings, colors, numbers 1–10, animals and family. Tap 🔊 to hear it. Nouns include el / la (the)."},
   {id:"es4", name:"Spanish: 4th Grade", emoji:"🌮", ordered:false, lang:"es-MX", cards:ES4, builtin:true,
    note:"Days, months, weather, numbers to 100, school things, food, clothes, feelings and handy phrases. Tap 🔊 to hear it."},
+  {id:"vocab-adv", name:"Vocabulary Picker", emoji:"🧠", ordered:false, pool:true, defaultIn:true, lang:"en-US", sayWord:true, rare:VOCAB_RARE, cards:VOCAB, builtin:true,
+   note:"544 words: useful ones a step above everyday, plus ✨ obscure but delightful ones. Each word has a simple respelling (capitals mark the stressed syllable) and a 🔊 button to hear it. Everything starts in your deck. Tap 🧺 Pick cards to scroll the list and 📚 shelve the words you don't want, or filter to just the obscure ones."},
   {id:"states", name:"US States A–Z", emoji:"🗽", ordered:true, items:STATES, builtin:true},
   {id:"presidents", name:"US Presidents", emoji:"🏛️", ordered:true, items:PRESIDENTS, builtin:true},
   {id:"japanese", name:"Japanese Basics", emoji:"🇯🇵", ordered:false, lang:"ja-JP", cards:JP, builtin:true,
@@ -401,7 +975,9 @@ function load(){
     if(s && s.v===1){ s.settings = {...defaults().settings, ...s.settings};
       if(!s.settings.b5){ if(s.settings.batch===3) s.settings.batch=5; s.settings.b5=true; }
       if(!s.settings.sp1){ s.settings.speak=true; s.settings.sp1=true; } // one-time: auto-read on by default
-      s.custom ||= []; s.progress ||= {}; return s; }
+      s.custom ||= []; s.progress ||= {};
+      for(const k in s.progress){ const p=s.progress[k]; if(p.archived){ p.shelved=Object.assign({},p.archived,p.shelved||{}); delete p.archived; } delete p.kept; }
+      return s; }
   }catch(e){}
   return defaults();
 }
@@ -410,24 +986,59 @@ function save(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e)
 
 const allDecks = () => [...BUILTIN, ...state.custom];
 const deckById = id => allDecks().find(d=>d.id===id);
-const total = d => d.ordered ? d.items.length : d.cards.length;
+// A card is 'in' the deck, 'out' (on the shelf), or 'todo' (pick-first decks only: not looked at yet).
+function cardState(d,key){
+  const p=state.progress[d.id]||{};
+  if((p.shelved||{})[key]) return "out";
+  if((p.picked||{})[key]) return "in";
+  return (d.pool&&!d.defaultIn) ? "todo" : "in";
+}
+const total = d => d.ordered ? d.items.length : d.cards.filter(c=>cardState(d,c[0])==="in").length;
 function P(d){
   let p = state.progress[d.id];
-  if(!p){ p = state.progress[d.id] = {unlocked:Math.min(state.settings.batch,total(d)), start:0, cleared:false, done:false, reverse:false, best:0, cards:{}}; }
+  if(!p || p.unlocked==null){
+    const keep = p||{};
+    p = state.progress[d.id] = {shelved:keep.shelved||{}, picked:keep.picked||{}};
+    Object.assign(p, {unlocked:Math.min(state.settings.batch,total(d)), start:0, cleared:false, done:false, reverse:false, best:0, cards:{}});
+  }
+  p.shelved ||= {}; p.picked ||= {};
   return p;
 }
 function C(d,i){ const p=P(d); return p.cards[i] || (p.cards[i]={s:0,ok:0,miss:0}); }
 const isMastered = (d,i)=>{ const c=P(d).cards[i]; return !!c && c.s>=state.settings.mastery; };
-function masteredCount(d){ let n=0; for(let i=0;i<P(d).unlocked;i++) if(isMastered(d,i)) n++; return n; }
+// Cards currently in the deck (not shelved; for pick-first decks, only the ones you've added, in the order you added them)
+function liveCards(d){
+  if(d.ordered) return cardsOf(d);
+  const p=P(d), live=cardsOf(d).filter(c=>cardState(d,d.cards[c.i][0])==="in");
+  if(!d.pool) return live;
+  // pick-first decks unlock in the order you added cards; cards you haven't explicitly picked follow in a fixed shuffled order
+  const hash=k=>{ let h=0; for(let n=0;n<k.length;n++) h=(h*31+k.charCodeAt(n))>>>0; return 1e18+h; };
+  const ord=i=>{ const k=d.cards[i][0]; return p.picked[k]||hash(k); };
+  return live.sort((x,y)=>ord(x.i)-ord(y.i));
+}
+const cardKey = (d,i) => d.cards[i][0];
+function masteredCount(d){ return liveCards(d).slice(0,P(d).unlocked).filter(c=>isMastered(d,c.i)).length; }
+let _seq=0; const pickSeq=()=>Date.now()*1000+(_seq++%1000);
+function setPick(d,key,st){ // st: "in" | "out" | null
+  const p=P(d); delete p.shelved[key]; delete p.picked[key];
+  if(st==="in") p.picked[key]=pickSeq(); else if(st==="out") p.shelved[key]=true;
+  save();
+}
+function shelveCard(d,i){ setPick(d,cardKey(d,i),"out"); return checkProgress(d); }
+function restoreCard(d,i){ setPick(d,cardKey(d,i),"in"); }
 
 function cardsOf(d){
   if(d.ordered) return d.items.map((it,i)=>({i, q:i?d.items[i-1]:"🏁 START", a:it, label:"What comes next?",
     seq:[...(i<3?["🏁 START"]:[]), ...d.items.slice(Math.max(0,i-3),i)]}));
   const rev = P(d).reverse;
-  return d.cards.map(([f,b,g],i)=>{
+  return d.cards.map(([f,b,g,pr],i)=>{
     const c = rev ? {i,q:b,a:f,label:"Recall it 🤔"} : {i,q:f,a:b,label:"Recall it 🤔"};
     if(g) c.gloss=g;
-    if(d.lang){ c.sayOn = rev?"front":"back"; c.say = (rev?c.q:c.a).split("\n")[0]; c.lang=d.lang; }
+    if(d.lang){
+      if(d.sayWord){ c.sayOn = rev?"back":"front"; c.say = f.replace(/\s*\([^)]*\)\s*$/,""); }   // the English word itself (front)
+      else { c.sayOn = rev?"front":"back"; c.say = (rev?c.q:c.a).split("\n")[0]; }                  // the foreign-language side
+      c.lang=d.lang; if(pr){ c.pron=pr; c.pronOn=c.sayOn; }
+    }
     return c;
   });
 }
@@ -435,7 +1046,9 @@ function cardsOf(d){
 // Unlock next batch when everything unlocked is mastered (and, for ordered decks, the streak run was cleared)
 function checkProgress(d){
   const p=P(d), t=total(d); let msg=null, allM=true;
-  for(let i=0;i<p.unlocked;i++) if(!isMastered(d,i)){ allM=false; break; }
+  p.unlocked=Math.max(Math.min(p.unlocked,t), Math.min(state.settings.batch,t));
+  const live=liveCards(d);
+  for(let k=0;k<p.unlocked;k++) if(live[k]&&!isMastered(d,live[k].i)){ allM=false; break; }
   if(allM && (!d.ordered || p.cleared)){
     if(p.unlocked<t){
       const old=p.unlocked; p.unlocked=Math.min(t, old+state.settings.batch); p.start=old; p.cleared=false;
@@ -460,17 +1073,22 @@ const MODE_INFO = {
     long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
       <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
       <ul><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li></ul>`},
+  picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
+    long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
+      <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
   streak: {emoji:"🔥", name:"Streak run", short:()=>`Recite the chain in order. Get the last ${state.settings.streakN} right in a row to clear it and unlock more cards. A miss only rewinds you ${state.settings.streakN} cards.`,
     long:()=>`<p>For <b>ordered decks</b>: practice the order itself, like saying the states or presidents in a row.</p>
       <ol><li>The run starts a few cards before the <b>last ${state.settings.streakN}</b> cards you've unlocked, so you have context.</li><li>Each card shows the last 3 items and a blank. Fill it in out loud, flip, then mark it.</li><li>Get the <b>last ${state.settings.streakN} cards in a row</b> right to clear the run.</li></ol>
       <ul><li>A ❌ resets your streak and <b>rewinds you ${state.settings.streakN} cards</b> before the one you missed, not all the way to the start.</li><li>Use <b>⏮ Start</b> or <b>⏪ Back 5</b> any time to review earlier cards. As long as your streak is intact, <b>⏩ Forward</b> jumps you back to the furthest card you'd reached. A ❌ breaks the streak and clears that.</li><li>Your <b>🏅 best streak</b> is saved for each deck. Go longer than ${state.settings.streakN} to set records!</li><li>Clearing it is the second step to unlock the next cards (the first is mastering them in Practice 🎯).</li><li>You can change the number in ⚙️ Settings.</li></ul>`}
 };
 const KEYS = {
+  picker:[],
   study:[["Space","Flip the card"],["→","Next card"],["←","Previous card"]],
   practice:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]],
   streak:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]]
 };
 function keysHTML(mode){
+  if(!KEYS[mode]||!KEYS[mode].length) return "";
   return `<h4 style="margin:14px 0 6px">⌨️ Keyboard shortcuts</h4><div class="keys">${KEYS[mode].map(([k,v])=>`<kbd>${k}</kbd><span>${v}</span>`).join("")}<kbd>Esc</kbd><span>Close pop-ups</span></div>`;
 }
 function showInfo(mode){ const m=MODE_INFO[mode]; const o=modal(`<h3>${m.emoji} ${m.name}</h3>${m.long()}${keysHTML(mode)}<div class="row" style="margin-top:14px"><button class="btn green" id="infoOk">Got it 👍</button></div>`); o.querySelector("#infoOk").onclick=()=>o.remove(); }
@@ -493,6 +1111,7 @@ function txt(s,big=true){
   const sz = first.length>28?"sm":first.length>14?"md":"";
   return `<div class="txt t1 ${sz}">${esc(first)}</div>`+rest.map(r=>`<div class="t2">${esc(r)}</div>`).join("");
 }
+const pronHTML = p => `<div class="pron">🗣️ ${esc(p)}</div>`;
 const sayBtn = (t,l) => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="${esc(t)}" data-l="${esc(l||"")}">🔊</span>`;
 let curSay=null, warnedVoice=false;
 function speak(t,lang="ja-JP"){
@@ -510,8 +1129,8 @@ function autoSay(){
 function cardHTML(c, anim="cardIn", flipped=false){
   curSay=c;
   return `<div class="card3d ${anim}"><div class="card ${flipped?"flipped":""}" id="card">
-    <div class="face">${c.say&&c.sayOn==="front"?sayBtn(c.say,c.lang):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}<div class="tap">tap to flip 👆</div></div>
-    <div class="face back">${c.say&&c.sayOn==="back"?sayBtn(c.say,c.lang):""}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
+    <div class="face">${c.say&&c.sayOn==="front"?sayBtn(c.say,c.lang):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}${c.pron&&c.pronOn==="front"?pronHTML(c.pron):""}<div class="tap">tap to flip 👆</div></div>
+    <div class="face back">${c.say&&c.sayOn==="back"?sayBtn(c.say,c.lang):""}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.pron&&c.pronOn==="back"?pronHTML(c.pron):""}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
 }
 function seqHTML(seq){
   return `<div class="seq">${seq.map((x,k)=>`<div class="seqi ${k===seq.length-1?"last":""}">${esc(x)}</div><div class="arr">↓</div>`).join("")}<div class="blank">❓</div></div>`;
@@ -577,7 +1196,7 @@ const app=$("#app");
 let scr={name:"home"};
 function go(name,extra={}){ scr={name,...extra}; flipHook=null; render(); window.scrollTo(0,0); }
 function render(){
-  ({home:renderHome,deck:renderDeck,study:renderStudy,practice:renderPractice,streak:renderStreak})[scr.name]();
+  ({home:renderHome,deck:renderDeck,study:renderStudy,practice:renderPractice,streak:renderStreak,picker:renderPicker})[scr.name]();
 }
 
 /* ================= Home ================= */
@@ -586,8 +1205,8 @@ function renderHome(){
     const p=P(d), t=total(d), m=masteredCount(d);
     return `<button class="tile" data-id="${d.id}" style="animation-delay:${k*70}ms">
       <span class="big">${esc(d.emoji)}</span><b>${esc(d.name)}</b>
-      <small>${d.ordered?"🔢 In order":"🔀 Shuffled"} · ${t} cards</small>
-      <div class="bar"><i style="width:${m/t*100}%"></i></div>
+      <small>${d.ordered?"🔢 In order":"🔀 Shuffled"} · ${t} ${(d.pool&&!d.defaultIn)?"picked":"cards"}</small>
+      <div class="bar"><i style="width:${t?m/t*100:0}%"></i></div>
       <small>${p.done?"🏆 Mastered!":`🌱 ${m} mastered · 🔓 ${p.unlocked}/${t}`}</small></button>`;
   }).join("");
   app.innerHTML = `<header class="top"><h1>🃏 Flashcard Fun <span class="wiggle">✨</span></h1><button class="icon" id="gear">⚙️</button></header>
@@ -599,15 +1218,17 @@ function renderHome(){
 
 /* ================= Deck screen ================= */
 function renderDeck(){
-  const d=deckById(scr.deckId), p=P(d), t=total(d), m=masteredCount(d), cs=cardsOf(d);
-  const chips = cs.map((c,i)=>{
-    if(i>=p.unlocked) return `<span class="chip lock">🔒</span>`;
+  const d=deckById(scr.deckId), p=P(d), t=total(d), m=masteredCount(d), cs=liveCards(d);
+  const chips = cs.map((c,k)=>{
+    if(k>=p.unlocked) return `<span class="chip lock">🔒</span>`;
     const label = esc((d.ordered?c.a:c.q).split("\n")[0]);
-    return `<span class="chip ${isMastered(d,i)?"m":"l"}">${isMastered(d,i)?"✅":"🌱"} ${label}</span>`;
+    return `<span class="chip ${isMastered(d,c.i)?"m":"l"}">${isMastered(d,c.i)?"✅":"🌱"} ${label}</span>`;
   }).join("");
+  const shelf = d.ordered ? [] : cardsOf(d).filter(c=>cardState(d,d.cards[c.i][0])==="out");
   const rest=t-p.unlocked;
   let next;
-  if(p.done) next="🏆 You've mastered this whole deck! Keep practicing to stay sharp.";
+  if(d.pool && !d.defaultIn && t===0) next="🧺 Your deck is empty. Tap Pick cards below and add the words you want to study.";
+  else if(p.done) next="🏆 You've mastered this whole deck! Keep practicing to stay sharp.";
   else if(d.ordered && m===p.unlocked && !p.cleared) next="🔥 Cards are mastered — now clear a Streak run to unlock more!";
   else if(m<p.unlocked) next=`🎯 Master ${p.unlocked-m} more card${p.unlocked-m>1?"s":""} to ${d.ordered?"get to the streak run":"unlock more"}.`;
   else next="✨ Ready!";
@@ -619,19 +1240,21 @@ function renderDeck(){
         ${d.ordered?`<div>🔥 Streak run: <b>${p.cleared?"cleared ✅":"not yet"}</b> <span style="font-weight:600;color:#8d89b3">· 🏅 best streak ${p.best||0}</span></div>`:""}
         <div>${rest>0?`🔒 ${rest} card${rest>1?"s":""} waiting`:`🎊 All ${t} cards unlocked`}</div>
       </div>
-      <div class="bar" style="margin-top:12px"><i style="width:${m/t*100}%"></i></div>
+      <div class="bar" style="margin-top:12px"><i style="width:${t?m/t*100:0}%"></i></div>
       <p style="margin:12px 0 0;font-weight:700">${next}</p>
       ${d.note?`<p class="small" style="color:#7a76a0;font-weight:600">${esc(d.note)}</p>`:""}
     </div>
     <div class="modes">
       <button class="mode blue" id="bStudy"><span class="me">📖</span><span><b>Study</b><small>${MODE_INFO.study.short()}</small></span></button>
       <button class="mode green" id="bPractice"><span class="me">🎯</span><span><b>Practice</b><small>${MODE_INFO.practice.short()}</small></span></button>
-      ${d.ordered?`<button class="mode orange" id="bStreak"><span class="me">🔥</span><span><b>Streak run</b><small>${MODE_INFO.streak.short()}</small></span></button>`:""}
+      ${d.ordered?`<button class="mode orange" id="bStreak"><span class="me">🔥</span><span><b>Streak run</b><small>${MODE_INFO.streak.short()}</small></span></button>`:`<button class="mode purple" id="bPick"><span class="me">🧺</span><span><b>Pick cards</b><small>${(d.pool&&!d.defaultIn)?`Scroll a big list and add the cards you want. ${t} added so far.`:`Scroll every card and shelve the ones you don't want. ${t} of ${d.cards.length} in the deck.`}</small></span></button>`}
     </div>
     <div class="panel"><h3>Cards</h3><div class="chips">${chips}</div></div>
+    ${shelf.length?`<div class="panel"><h3>📚 Shelf (${shelf.length})</h3><div class="small" style="color:#7a76a0;font-weight:600">Cards you've set aside. Tap one to put it back in the deck.</div><div class="chips">${shelf.map(c=>`<button class="chip" data-restore="${c.i}">↩️ ${esc(d.cards[c.i][0])}</button>`).join("")}</div></div>`:""}
     <div class="row">
       ${!d.ordered?`<button class="btn ghost small" id="bRev">⇄ Direction: ${p.reverse?"back → front":"front → back"}</button>`:""}
       ${d.lang?`<button class="btn ghost small" id="bSpeak">🗣️ Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}
+      ${d.ordered?"":`<button class="btn ghost small" id="bReport">💾 Save &amp; load</button>`}
       <button class="btn ghost small" id="bSet">🎚️ Set my progress</button>
       <button class="btn ghost small" id="bReset">♻️ Reset progress</button>
       ${d.builtin?"":`<button class="btn red small" id="bDel">🗑️ Delete deck</button>`}
@@ -642,8 +1265,13 @@ function renderDeck(){
   if(d.ordered) $("#bStreak").onclick=()=>startStreak(d);
   if(!d.ordered) $("#bRev").onclick=()=>{ p.reverse=!p.reverse; save(); renderDeck(); };
   if(d.lang) $("#bSpeak").onclick=()=>{ state.settings.speak=!state.settings.speak; save(); renderDeck(); if(state.settings.speak) toast("🗣️ Will read aloud"); };
+  if(!d.ordered){
+    $("#bPick").onclick=()=>go("picker",{deckId:d.id});
+    $("#bReport").onclick=saveLoadModal;
+    app.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{ restoreCard(d,+b.dataset.restore); toast("↩️ Restored"); renderDeck(); });
+  }
   $("#bSet").onclick=()=>setProgressModal(d);
-  $("#bReset").onclick=()=>{ if(confirm("Reset all progress for this deck?")){ delete state.progress[d.id]; save(); renderDeck(); toast("♻️ Fresh start!"); } };
+  $("#bReset").onclick=()=>{ if(confirm("Reset all progress for this deck? (Your picks and shelf are kept.)")){ const o=state.progress[d.id]||{}; state.progress[d.id]={shelved:o.shelved||{},picked:o.picked||{}}; save(); renderDeck(); toast("♻️ Fresh start!"); } };
   if(!d.builtin) $("#bDel").onclick=()=>{ if(confirm(`Delete "${d.name}" for good?`)){ state.custom=state.custom.filter(x=>x.id!==d.id); delete state.progress[d.id]; save(); go("home"); } };
   $("#bHome").onclick=()=>go("home");
   app.querySelector("[data-back]").onclick=()=>go("home");
@@ -651,7 +1279,8 @@ function renderDeck(){
 
 /* ================= Study (in order, unlocked cards) ================= */
 function renderStudy(){
-  const d=deckById(scr.deckId), p=P(d), cs=cardsOf(d).slice(0,p.unlocked);
+  const d=deckById(scr.deckId), p=P(d), cs=liveCards(d).slice(0,p.unlocked);
+  if(!cs.length){ toast("No cards to study yet"); return go("deck",{deckId:d.id}); }
   scr.i=Math.max(0,Math.min(scr.i||0,cs.length-1));
   const c=cs[scr.i];
   const chain = d.ordered ? `<div class="panel"><h3>⛓️ The chain so far</h3><div class="chips">${cs.map((x,i)=>`<span class="chip ${i===scr.i?"cur":""}">${esc(x.a)}</span>`).join("")}</div></div>` : "";
@@ -659,15 +1288,17 @@ function renderStudy(){
     <div class="meter"><small>Card ${scr.i+1} of ${cs.length}</small></div>
     <div id="stage">${cardHTML(c,scr.anim||"cardIn")}</div>
     <div class="row"><button class="btn ghost" id="prev" ${scr.i===0?"disabled":""}>◀ Back</button>
-      <button class="btn" id="next" ${scr.i===cs.length-1?"disabled":""}>Next ▶</button></div>${chain}`;
+      <button class="btn" id="next" ${scr.i===cs.length-1?"disabled":""}>Next ▶</button></div>
+    ${d.ordered?"":`<div style="text-align:center;margin-top:12px"><button class="btn ghost small" id="arch">📚 Shelve this card</button></div>`}${chain}`;
   scr.flipped=false; bindBack(d); bindInfo("study"); $("#card").onclick=flipCard; autoSay();
   $("#prev").onclick=()=>{scr.i--;scr.anim="cardIn";renderStudy();};
   $("#next").onclick=()=>{scr.i++;scr.anim="cardIn";renderStudy();};
+  if(!d.ordered) $("#arch").onclick=()=>{ celebrate(shelveCard(d,c.i)); toast("📚 Shelved"); scr.anim="cardIn"; renderStudy(); };
 }
 
 /* ================= Practice (random, mastery) ================= */
 function pickCard(d,avoid){
-  const p=P(d), unl=[...Array(p.unlocked).keys()];
+  const p=P(d), unl=liveCards(d).slice(0,p.unlocked).map(c=>c.i);
   const learn=unl.filter(i=>!isMastered(d,i)), mast=unl.filter(i=>isMastered(d,i));
   let pool = learn.length && (!mast.length || Math.random()<.8) ? learn : (mast.length?mast:learn);
   let f=pool.filter(i=>i!==avoid);
@@ -678,10 +1309,11 @@ function pickCard(d,avoid){
 const streakReady = d => d.ordered && !P(d).cleared && masteredCount(d)===P(d).unlocked;
 function renderPractice(){
   const d=deckById(scr.deckId), p=P(d);
+  if(!liveCards(d).length){ toast("No cards to practice"); return go("deck",{deckId:d.id}); }
   if(scr.cur==null){ scr.cur=pickCard(d,scr.last); scr.flipped=false; }
   const c=cardsOf(d)[scr.cur], m=masteredCount(d);
   app.innerHTML = `${topbar(d,"Practice","practice")}
-    <div class="meter"><div class="bar"><i style="width:${m/p.unlocked*100}%"></i></div>
+    <div class="meter"><div class="bar"><i style="width:${p.unlocked?m/p.unlocked*100:0}%"></i></div>
       <small>${m}/${p.unlocked} mastered in this set${scr.sessionStreak>1?` · <span class="flame">🔥</span> ${scr.sessionStreak}`:""}</small></div>
     ${streakReady(d)?`<button class="btn orange streakgo" id="goStreak">🔥 All mastered! Start your Streak run →</button>`:""}
     <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>`;
@@ -690,10 +1322,14 @@ function renderPractice(){
   flipHook=practiceActions; practiceActions();
 }
 function practiceActions(){
-  const a=$("#actions");
-  if(!scr.flipped){ a.innerHTML=`<p class="hint">Think of the answer, then tap the card 👆</p>`; return; }
-  a.innerHTML=`<div class="row"><button class="btn red" id="miss">❌ Missed</button><button class="btn green" id="got">✅ Got it!</button></div>`;
-  $("#miss").onclick=()=>practiceAnswer(false); $("#got").onclick=()=>practiceAnswer(true);
+  const a=$("#actions"), d=deckById(scr.deckId);
+  const arch = d.ordered ? "" : `<div style="text-align:center;margin-top:12px"><button class="btn ghost small" id="arch">📚 Shelve this card</button></div>`;
+  if(!scr.flipped) a.innerHTML=`<p class="hint">Think of the answer, then tap the card 👆</p>${arch}`;
+  else {
+    a.innerHTML=`<div class="row"><button class="btn red" id="miss">❌ Missed</button><button class="btn green" id="got">✅ Got it!</button></div>${arch}`;
+    $("#miss").onclick=()=>practiceAnswer(false); $("#got").onclick=()=>practiceAnswer(true);
+  }
+  if(!d.ordered) $("#arch").onclick=()=>{ if(scr.busy) return; const msg=shelveCard(d,scr.cur); toast("📚 Shelved"); celebrate(msg); scr.last=scr.cur; scr.cur=null; renderPractice(); };
 }
 function practiceAnswer(ok){
   if(scr.busy||!scr.flipped) return; scr.busy=true;
@@ -773,6 +1409,69 @@ function streakAnswer(ok){
   setTimeout(()=>{ scr.flipped=false; scr.busy=false; renderStreak(); }, ok?750:1300);
 }
 
+/* ================= Picker: add cards to the deck or shelve them ================= */
+function renderPicker(){
+  const d=deckById(scr.deckId); P(d);
+  const pickFirst = d.pool && !d.defaultIn;
+  if(!scr.filter) scr.filter = pickFirst ? "todo" : "all";
+  scr.q = scr.q||""; scr.tier = scr.tier||"all";
+  const cs=cardsOf(d);
+  const rows=d.cards.map(([f,b],i)=>{ const [def,...rest]=b.split("\n"), c=cs[i];
+    const say=c.say?` <span class="pksay" role="button" aria-label="Hear it" data-say="${esc(c.say)}" data-l="${esc(c.lang)}">🔊</span>`:"";
+    const pron=c.pron?` <small class="pr">${esc(c.pron)}</small>`:"";
+    return `<div class="pkrow" data-i="${i}" data-t="${d.rare&&d.rare.has(f)?"rare":"common"}" data-s="${esc((f+" "+b).toLowerCase())}"><div class="pktxt"><b>${esc(f)}${say}${pron}</b><span>${esc(def)}</span>${rest.length?`<em>${esc(rest.join(" · "))}</em>`:""}</div>
+      <div class="pkbtns"><button class="pkb" data-act="in" aria-label="Add to deck">➕</button><button class="pkb" data-act="out" aria-label="Shelve">📚</button></div></div>`; }).join("");
+  app.innerHTML=`${topbar(d,"Pick cards","picker")}
+    <div class="pk-head"><div class="pkcount" id="pkCount"></div><input id="pkSearch" type="search" placeholder="🔍 Search…" autocomplete="off" value="${esc(scr.q)}"><div class="pkf" id="pkFilters"></div>${d.rare?`<div class="pkf" id="pkTiers"></div>`:""}<div class="pkf pkbulk"><button class="chip" id="pkAddAll">➕ Add all shown</button><button class="chip" id="pkShelfAll">📚 Shelve all shown</button></div></div>
+    <div id="pkList">${rows}</div>
+    <div class="panel" id="pkEmpty" hidden style="text-align:center;font-weight:800">Nothing here 🎉</div>
+    <div class="row" style="margin-top:14px"><button class="btn green" id="pkDone">✅ Done</button></div>`;
+  const rowEls=[...app.querySelectorAll(".pkrow")], keyOf=r=>d.cards[+r.dataset.i][0];
+  const paint=r=>{ const st=cardState(d,keyOf(r)); r.className="pkrow "+st; r.querySelectorAll(".pkb").forEach(b=>b.classList.toggle("on",b.dataset.act===st)); };
+  const refresh=()=>{
+    const n={in:0,out:0,todo:0}; d.cards.forEach(c=>n[cardState(d,c[0])]++);
+    const q=scr.q.trim().toLowerCase(); let vis=0;
+    rowEls.forEach(r=>{ const st=cardState(d,keyOf(r)), show=(scr.filter==="all"||st===scr.filter)&&(scr.tier==="all"||r.dataset.t===scr.tier)&&(!q||r.dataset.s.includes(q)); r.hidden=!show; if(show) vis++; });
+    $("#pkEmpty").hidden=vis>0;
+    const F=[...(pickFirst?[["todo",`To look at ${n.todo}`]]:[]),["in",`In deck ${n.in}`],["out",`📚 Shelf ${n.out}`],["all",`All ${d.cards.length}`]];
+    $("#pkFilters").innerHTML=F.map(([k,l])=>`<button class="chip ${scr.filter===k?"cur":""}" data-f="${k}">${l}</button>`).join("");
+    $("#pkCount").textContent=`✅ ${n.in} in your deck`+(pickFirst?` · ${n.todo} left to look at`:"")+` · showing ${vis}`;
+    if(d.rare){ const T=[["all","All words"],["common","Everyday+"],["rare","✨ Obscure & delightful"]]; $("#pkTiers").innerHTML=T.map(([k,l])=>`<button class="chip ${scr.tier===k?"cur":""}" data-tier="${k}">${l}</button>`).join(""); }
+  };
+  rowEls.forEach(paint); refresh();
+  $("#pkList").onclick=e=>{
+    const sp=e.target.closest(".pksay"); if(sp){ speak(sp.dataset.say,sp.dataset.l); return; }
+    const b=e.target.closest(".pkb"); if(!b) return;
+    const r=b.closest(".pkrow"), key=keyOf(r), cur=cardState(d,key), act=b.dataset.act;
+    const next = cur===act ? (pickFirst?null:"in") : act;
+    setPick(d,key,next); paint(r); refresh(); checkProgress(d); sfx(next==="in"?"good":"flip");
+  };
+  $("#pkSearch").oninput=e=>{ scr.q=e.target.value; refresh(); };
+  $("#pkFilters").onclick=e=>{ const b=e.target.closest("[data-f]"); if(!b) return; scr.filter=b.dataset.f; refresh(); window.scrollTo(0,0); };
+  if(d.rare) $("#pkTiers").onclick=e=>{ const b=e.target.closest("[data-tier]"); if(!b) return; scr.tier=b.dataset.tier; refresh(); window.scrollTo(0,0); };
+  const bulk=st=>{
+    const vis=rowEls.filter(r=>!r.hidden); if(!vis.length) return;
+    if(!confirm(`${st==="in"?"Add":"Shelve"} all ${vis.length} cards shown?`)) return;
+    const p=P(d), order=d.pool&&st==="in" ? [...vis].sort(()=>Math.random()-.5) : vis;
+    order.forEach(r=>{ const k=keyOf(r); delete p.shelved[k]; delete p.picked[k];
+      if(st==="out") p.shelved[k]=true; else if(pickFirst) p.picked[k]=pickSeq(); });
+    save(); rowEls.forEach(paint); refresh(); checkProgress(d); sfx(st==="in"?"good":"flip"); toast(st==="in"?`➕ Added ${vis.length}`:`📚 Shelved ${vis.length}`);
+  };
+  $("#pkAddAll").onclick=()=>bulk("in"); $("#pkShelfAll").onclick=()=>bulk("out");
+  $("#pkDone").onclick=()=>go("deck",{deckId:d.id}); bindBack(d); bindInfo("picker");
+}
+function shelfReport(){
+  const out={app:"flashcard-fun",generated:new Date().toISOString().slice(0,10),shelved:[],picked:[]};
+  for(const d of allDecks()){
+    if(d.ordered||!state.progress[d.id]) continue;
+    d.cards.forEach(([f,b])=>{
+      const st=cardState(d,f);
+      if(st==="out") out.shelved.push({deck:d.id,deckName:d.name,front:f,back:b});
+      else if(st==="in"&&d.pool&&(state.progress[d.id].picked||{})[f]) out.picked.push({deck:d.id,deckName:d.name,front:f});
+    });
+  }
+  return out;
+}
 /* ================= Modals ================= */
 function modal(html){
   const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="modal">${html}</div>`;
@@ -789,21 +1488,20 @@ function settingsModal(){
     <label>⭐ Mastered after this many right in a row</label><input type="number" id="sMast" min="1" max="10" value="${s.mastery}">
     <label>🔥 Streak run: last N cards in a row to clear</label><input type="number" id="sStreak" min="1" max="20" value="${s.streakN}">
     <div class="small">Also how far a miss rewinds you. Your best streak is saved separately.</div>
-    <label><input type="checkbox" id="sSpeak" ${s.speak?"checked":""}> 🗣️ Read Japanese &amp; Spanish aloud automatically</label>
+    <label><input type="checkbox" id="sSpeak" ${s.speak?"checked":""}> 🗣️ Read language and vocabulary decks aloud automatically</label>
     <label><input type="checkbox" id="sSound" ${s.sound?"checked":""}> 🔊 Sound effects</label>
-    <div class="row" style="margin-top:16px"><button class="btn ghost small" id="mExp">📤 Export progress</button><button class="btn ghost small" id="mImp">📥 Import progress</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost small" id="mSave">💾 Save &amp; load</button></div>
     <div class="row" style="margin-top:14px"><button class="btn green" id="mClose">Done</button></div>`);
   const num=(el,key)=>el.onchange=()=>{ s[key]=Math.max(1,Math.min(+el.max||10,parseInt(el.value)||s[key])); el.value=s[key]; save(); };
   num(o.querySelector("#sBatch"),"batch"); num(o.querySelector("#sStreak"),"streakN"); num(o.querySelector("#sMast"),"mastery");
   o.querySelector("#sSpeak").onchange=e=>{ s.speak=e.target.checked; save(); };
   o.querySelector("#sSound").onchange=e=>{ s.sound=e.target.checked; save(); sfx("good"); };
   o.querySelector("#mClose").onclick=()=>{ o.remove(); render(); };
-  o.querySelector("#mExp").onclick=()=>{ o.remove(); exportModal(); };
-  o.querySelector("#mImp").onclick=()=>{ o.remove(); importModal(); };
+  o.querySelector("#mSave").onclick=()=>{ o.remove(); saveLoadModal(); };
 }
 
 function setProgressModal(d){
-  const t=total(d), cs=cardsOf(d), B=state.settings.batch, M=state.settings.mastery;
+  const t=total(d), cs=liveCards(d), B=state.settings.batch, M=state.settings.mastery;
   const lab=i=>{ const x=(d.ordered?cs[i].a:cs[i].q).split("\n")[0]; return /^\d+\./.test(x)?x:`${i+1}. ${x}`; };
   const o=modal(`<h3>🎚️ Set my progress</h3>
     <div class="small">Lost your progress? Pick the last card you know well. Everything up to and including it is marked <b>mastered ⭐</b>, and the next ${B} cards unlock for you to learn.</div>
@@ -822,10 +1520,10 @@ function setProgressModal(d){
   sel.onchange=upd; upd();
   o.querySelector("#spX").onclick=()=>o.remove();
   o.querySelector("#spGo").onclick=()=>{
-    const {k,unl}=calc(), prevBest=(state.progress[d.id]||{}).best||0;
-    delete state.progress[d.id]; const p=P(d); p.best=prevBest;
+    const {k,unl}=calc(), old=state.progress[d.id]||{}, prevBest=old.best||0;
+    state.progress[d.id]={shelved:old.shelved||{},picked:old.picked||{}}; const p=P(d); p.best=prevBest;
     if(k>=0){
-      for(let i=0;i<=k;i++) p.cards[i]={s:M,ok:M,miss:0};
+      for(let i=0;i<=k;i++) p.cards[cs[i].i]={s:M,ok:M,miss:0};
       p.unlocked=unl; p.start=k+1; p.cleared=false;
       if(k>=t-1){ p.unlocked=t; p.start=0; p.cleared=true; p.done=true; }
     }
@@ -833,40 +1531,37 @@ function setProgressModal(d){
   };
 }
 
-function exportModal(){
-  const json=JSON.stringify(state,null,1);
-  const o=modal(`<h3>📤 Export progress</h3>
-    <div class="small">Includes your progress, settings and custom decks. Save the file, or copy the text and paste it on your other device.</div>
-    <textarea id="exTxt" readonly></textarea>
-    <div class="row" style="margin-top:12px"><button class="btn small" id="exDl">💾 Download file</button><button class="btn small ghost" id="exCp">📋 Copy</button></div>
-    <div class="row" style="margin-top:12px"><button class="btn ghost small" id="exX">Close</button></div>`);
-  const ta=o.querySelector("#exTxt"); ta.value=json;
-  o.querySelector("#exDl").onclick=()=>{
+function saveLoadModal(){
+  const stamp=new Date().toISOString().slice(0,10);
+  const json=JSON.stringify({...state, shelf:shelfReport()},null,1);
+  const o=modal(`<h3>💾 Save &amp; load</h3>
+    <h4 style="margin:6px 0">Save</h4>
+    <div class="small">One file with your progress, settings, your own decks, and your 📚 shelf and picks. Keep it as a backup, move it to another device, or send it to Claude to tidy your decks.</div>
+    <textarea id="slOut" readonly style="min-height:90px"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn small" id="slDl">💾 Download file</button><button class="btn small ghost" id="slCp">📋 Copy</button></div>
+    <hr style="border:0;border-top:3px dashed #e3e0f7;margin:18px 0">
+    <h4 style="margin:6px 0">Load</h4>
+    <div class="small">⚠️ Loading replaces everything on this device with the saved data.</div>
+    <label>Choose a file</label><input type="file" id="slFile" accept=".json,application/json">
+    <label>…or paste the text</label><textarea id="slIn" placeholder="Paste saved JSON here" style="min-height:90px"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn green small" id="slGo">📂 Load</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost small" id="slX">Close</button></div>`);
+  const out=o.querySelector("#slOut"); out.value=json;
+  o.querySelector("#slDl").onclick=()=>{
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));
-    a.download=`flashcards-progress-${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    a.download=`flashcards-save-${stamp}.json`; document.body.appendChild(a); a.click(); a.remove();
   };
-  o.querySelector("#exCp").onclick=async()=>{
-    try{ await navigator.clipboard.writeText(json); }catch(e){ ta.select(); document.execCommand("copy"); }
-    toast("📋 Copied!");
-  };
-  o.querySelector("#exX").onclick=()=>o.remove();
-}
-
-function importModal(){
-  const o=modal(`<h3>📥 Import progress</h3>
-    <div class="small">⚠️ This replaces everything on this device with the imported data.</div>
-    <label>Choose a file</label><input type="file" id="imFile" accept=".json,application/json">
-    <label>…or paste the text</label><textarea id="imTxt" placeholder="Paste exported JSON here"></textarea>
-    <div class="row" style="margin-top:12px"><button class="btn green small" id="imGo">📥 Import</button><button class="btn ghost small" id="imX">Cancel</button></div>`);
-  o.querySelector("#imFile").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>o.querySelector("#imTxt").value=r.result; r.readAsText(f); };
-  o.querySelector("#imX").onclick=()=>o.remove();
-  o.querySelector("#imGo").onclick=()=>{
+  o.querySelector("#slCp").onclick=async()=>{ try{ await navigator.clipboard.writeText(json); }catch(e){ out.select(); document.execCommand("copy"); } toast("📋 Copied!"); };
+  o.querySelector("#slFile").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>o.querySelector("#slIn").value=r.result; r.readAsText(f); };
+  o.querySelector("#slX").onclick=()=>o.remove();
+  o.querySelector("#slGo").onclick=()=>{
     try{
-      const s=JSON.parse(o.querySelector("#imTxt").value);
+      const s=JSON.parse(o.querySelector("#slIn").value);
       if(!s||s.v!==1||typeof s.progress!=="object"||!Array.isArray(s.custom)) throw new Error("bad");
-      if(!confirm("Replace all progress on this device with the imported data?")) return;
-      state=s; state.settings={...defaults().settings,...state.settings}; save(); o.remove(); go("home"); toast("📥 Imported! 🎉");
-    }catch(e){ toast("😕 That doesn't look like an export"); }
+      if(!confirm("Replace all progress on this device with the saved data?")) return;
+      delete s.shelf; // read-only summary for Claude; the real shelf lives in progress
+      state=s; state.settings={...defaults().settings,...state.settings}; save(); o.remove(); go("home"); toast("📂 Loaded! 🎉");
+    }catch(e){ toast("😕 That doesn't look like a save file"); }
   };
 }
 

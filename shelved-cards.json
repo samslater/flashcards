@@ -1,0 +1,5 @@
+{
+  "note": "Cards the user shelved (does NOT want). Do not regenerate these when creating new cards. 'picked' lists cards they affirmatively added from the pick-first deck (a taste signal).",
+  "updated": "2026-12-15",
+  "decks": {}
+}
