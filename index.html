@@ -951,7 +951,7 @@ const BUILTIN = [
   {id:"scotus", name:"Supreme Court by Appointment", emoji:"⚖️", ordered:true, builtin:true,
    note:"The nine current justices, in the order they joined the Court (year in parentheses). Roberts is Chief Justice but joined after Thomas.",
    items:["Clarence Thomas (1991)","John Roberts (2005)","Samuel Alito (2006)","Sonia Sotomayor (2009)","Elena Kagan (2010)","Neil Gorsuch (2017)","Brett Kavanaugh (2018)","Amy Coney Barrett (2020)","Ketanji Brown Jackson (2022)"]},
-  {id:"es1", name:"Spanish: 1st Grade", emoji:"🌞", ordered:false, lang:"es-MX", cards:ES1, builtin:true,
+  {id:"es1", name:"Spanish: 1st Grade", emoji:"🌞", ordered:false, lang:"es-MX", readFrontDefault:true, cards:ES1, builtin:true,
    note:"Greetings, colors, numbers 1–10, animals and family. Tap 🔊 to hear it. Nouns include el / la (the)."},
   {id:"es4", name:"Spanish: 4th Grade", emoji:"🌮", ordered:false, lang:"es-MX", cards:ES4, builtin:true,
    note:"Days, months, weather, numbers to 100, school things, food, clothes, feelings and handy phrases. Tap 🔊 to hear it."},
@@ -1027,6 +1027,7 @@ function setPick(d,key,st){ // st: "in" | "out" | null
 function shelveCard(d,i){ setPick(d,cardKey(d,i),"out"); return checkProgress(d); }
 function restoreCard(d,i){ setPick(d,cardKey(d,i),"in"); }
 
+const readFront = d => { const v=P(d).readFront; return v===undefined ? !!d.readFrontDefault : v; };
 function cardsOf(d){
   if(d.ordered) return d.items.map((it,i)=>({i, q:i?d.items[i-1]:"🏁 START", a:it, label:"What comes next?",
     seq:[...(i<3?["🏁 START"]:[]), ...d.items.slice(Math.max(0,i-3),i)]}));
@@ -1038,6 +1039,7 @@ function cardsOf(d){
       if(d.sayWord){ c.sayOn = rev?"back":"front"; c.say = f.replace(/\s*\([^)]*\)\s*$/,""); }   // the English word itself (front)
       else { c.sayOn = rev?"front":"back"; c.say = (rev?c.q:c.a).split("\n")[0]; }                  // the foreign-language side
       c.lang=d.lang; if(pr){ c.pron=pr; c.pronOn=c.sayOn; }
+      if(!d.sayWord && !rev && readFront(d)){ c.say2=c.q.split("\n")[0]; c.lang2="en-US"; }   // optional: also read the English front
     }
     return c;
   });
@@ -1123,13 +1125,15 @@ function speak(t,lang="ja-JP"){
   syn.cancel(); syn.speak(u);
 }
 function autoSay(){
-  if(!state.settings.speak||!curSay||!curSay.say) return;
-  if((scr.flipped?"back":"front")===curSay.sayOn) speak(curSay.say,curSay.lang);
+  if(!state.settings.speak||!curSay) return;
+  const side=scr.flipped?"back":"front";
+  if(side==="front" && curSay.say2) speak(curSay.say2,curSay.lang2);
+  else if(curSay.say && side===curSay.sayOn) speak(curSay.say,curSay.lang);
 }
 function cardHTML(c, anim="cardIn", flipped=false){
   curSay=c;
   return `<div class="card3d ${anim}"><div class="card ${flipped?"flipped":""}" id="card">
-    <div class="face">${c.say&&c.sayOn==="front"?sayBtn(c.say,c.lang):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}${c.pron&&c.pronOn==="front"?pronHTML(c.pron):""}<div class="tap">tap to flip 👆</div></div>
+    <div class="face">${c.say2?sayBtn(c.say2,c.lang2):c.say&&c.sayOn==="front"?sayBtn(c.say,c.lang):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}${c.pron&&c.pronOn==="front"?pronHTML(c.pron):""}<div class="tap">tap to flip 👆</div></div>
     <div class="face back">${c.say&&c.sayOn==="back"?sayBtn(c.say,c.lang):""}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.pron&&c.pronOn==="back"?pronHTML(c.pron):""}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
 }
 function seqHTML(seq){
@@ -1253,6 +1257,7 @@ function renderDeck(){
     ${shelf.length?`<div class="panel"><h3>📚 Shelf (${shelf.length})</h3><div class="small" style="color:#7a76a0;font-weight:600">Cards you've set aside. Tap one to put it back in the deck.</div><div class="chips">${shelf.map(c=>`<button class="chip" data-restore="${c.i}">↩️ ${esc(d.cards[c.i][0])}</button>`).join("")}</div></div>`:""}
     <div class="row">
       ${!d.ordered?`<button class="btn ghost small" id="bRev">⇄ Direction: ${p.reverse?"back → front":"front → back"}</button>`:""}
+      ${d.lang&&!d.sayWord?`<button class="btn ghost small" id="bReadFront">🔈 Read the front too: ${readFront(d)?"on":"off"}</button>`:""}
       ${d.lang?`<button class="btn ghost small" id="bSpeak">🗣️ Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}
       ${d.ordered?"":`<button class="btn ghost small" id="bReport">💾 Save &amp; load</button>`}
       <button class="btn ghost small" id="bSet">🎚️ Set my progress</button>
@@ -1264,6 +1269,7 @@ function renderDeck(){
   $("#bPractice").onclick=()=>go("practice",{deckId:d.id,sessionStreak:0});
   if(d.ordered) $("#bStreak").onclick=()=>startStreak(d);
   if(!d.ordered) $("#bRev").onclick=()=>{ p.reverse=!p.reverse; save(); renderDeck(); };
+  if(d.lang&&!d.sayWord) $("#bReadFront").onclick=()=>{ p.readFront=!readFront(d); save(); renderDeck(); toast(p.readFront?"🔈 Front will be read aloud too":"Front will stay silent"); };
   if(d.lang) $("#bSpeak").onclick=()=>{ state.settings.speak=!state.settings.speak; save(); renderDeck(); if(state.settings.speak) toast("🗣️ Will read aloud"); };
   if(!d.ordered){
     $("#bPick").onclick=()=>go("picker",{deckId:d.id});
