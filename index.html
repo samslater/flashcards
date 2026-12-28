@@ -1235,7 +1235,7 @@ const MODE_INFO = {
   listen: {emoji:"🎧", name:"Listen", short:()=>"Hands-free: it reads each card aloud, gives you time to think, then reads the answer.",
     long:()=>`<p>An <b>auto-play</b> mode. Press ▶ and it runs by itself, so you can listen while you walk, cook or drive.</p>
       <ol><li>It reads the front of the card aloud.</li><li>Then it waits so you can <b>say the answer in your head</b>. The bar shows the time left.</li><li>It flips the card, reads the answer, and moves on to the next card.</li></ol>
-      <ul><li><b>⏱ Think time</b> sets the pause (1 to 6 seconds). Language decks read each side in the right language.</li><li>On <b>ordered decks</b> (states, presidents…), <b>📜 Style</b> switches to <b>just read the list</b>: each item is read in order with a short gap you choose (0 to 6 seconds, default 0.5), no quiz. Pair it with <b>Cards: whole deck</b> to hear everything.</li><li><b>🗣️ Speed</b> changes how fast the voice talks (0.6× to 2×). It only affects Listen, not the 🔊 buttons.</li><li><b>🔁 Loop</b> starts over when it reaches the end.</li><li><b>Cards</b> switches between your unlocked cards (same as Study) and the whole deck.</li><li>Nothing is scored here, so it never changes your progress.</li><li>Keep the screen on and the sound up. Most phones pause speech when the screen locks.</li></ul>`},
+      <ul><li><b>⏱ Think time</b> sets the pause (1 to 6 seconds). Language decks read each side in the right language.</li><li>On <b>ordered decks</b> (states, presidents…), <b>📜 Style</b> switches to <b>just read the list</b>: each item is read in order with a short gap you choose (0 to 6 seconds, default 0.5), no quiz. Pair it with <b>Cards: whole deck</b> to hear everything.</li><li><b>🗣️ Speed</b> changes how fast the voice talks (0.6× to 2×). It only affects Listen, not the 🔊 buttons.</li><li><b>🎤 Voice answers</b> (quiz mode, Chrome works best): after it reads the answer, say <b>yes</b>/<b>right</b>/<b>got it</b> or <b>no</b>/<b>wrong</b>/<b>missed</b>. It scores the card just like Practice does. If you say nothing for 5 seconds the card isn't scored. The ✅ and ❌ buttons (or ↑ ↓) also work. It needs the microphone and an internet connection. On a plain local file Chrome asks for the mic every time, so use a local server or the GitHub page.</li><li><b>🔁 Loop</b> starts over when it reaches the end.</li><li><b>Cards</b> switches between your unlocked cards (same as Study) and the whole deck.</li><li>Nothing is scored unless you turn on 🎤 Voice answers.</li><li>Keep the screen on and the sound up. Most phones pause speech when the screen locks.</li></ul>`},
   streak: {emoji:"🔥", name:"Run", short:()=>`Go through the chain in order. Get the last ${state.settings.streakN} right in a row to clear it and unlock more. You choose whether a miss rewinds you.`,
     long:()=>`<p>For <b>ordered decks</b>: say the order itself, like the states or presidents in a row.</p>
       <ol><li>Each card shows the last 3 items and a blank. Fill it in out loud, flip, then mark it.</li><li>Get the <b>last ${state.settings.streakN} cards in a row</b> right to clear the run and unlock more cards.</li></ol>
@@ -1245,7 +1245,7 @@ const KEYS = {
   picker:[],
   study:[["Space","Flip the card"],["→","Next card"],["←","Previous card"]],
   practice:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]],
-  listen:[["Space","Pause / play"],["→","Next card"],["←","Previous card"]],
+  listen:[["Space","Pause / play"],["→","Next card"],["←","Previous card"],["↑ / ↓","✅ / ❌ while it is listening for your answer"]],
   streak:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]]
 };
 function keysHTML(mode){
@@ -1406,7 +1406,7 @@ function cheerTier(c,was,run,record){
 /* ================= Router ================= */
 const app=$("#app");
 let scr={name:"home"};
-function go(name,extra={}){ if(scr.name==="listen"){ scr.gen=-1; try{speechSynthesis.cancel();}catch(e){} } scr={name,...extra}; flipHook=null; render(); window.scrollTo(0,0); }
+function go(name,extra={}){ if(scr.name==="listen"){ scr.gen=-1; scr.pending&&scr.pending(null); try{speechSynthesis.cancel();}catch(e){} } scr={name,...extra}; flipHook=null; render(); window.scrollTo(0,0); }
 function render(){
   ({home:renderHome,deck:renderDeck,study:renderStudy,practice:renderPractice,streak:renderStreak,picker:renderPicker,listen:renderListen})[scr.name]();
 }
@@ -1520,6 +1520,13 @@ function renderStudy(){
 }
 
 /* ================= Listen (hands-free auto-play: read front, think, read back) ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SAID_NO=/\b(no|nope|nah|not|wrong|incorrect|miss|missed|again|fail|failed|bad)\b/, SAID_YES=/\b(yes|yeah|yep|yup|yea|right|correct|got it|good|nailed it)\b/;
+const judgeSpeech=t=>{ t=t.toLowerCase(); return SAID_NO.test(t)?false:SAID_YES.test(t)?true:null; };
+function scoreListen(d,ci,ok){   // same shared score as Practice and Run
+  const c=C(d,ci); c.lm=!ok; if(ok){ c.s++; c.ok++; } else { c.s=0; c.miss++; }
+  celebrate(checkProgress(d));
+}
 const LISTEN_RATE=[.6,.75,.85,1,1.15,1.3,1.5,1.75,2];
 const listenRate=()=>state.settings.listenRate||.85;
 const LISTEN_THINK=[1,2,3,4,5,6], LISTEN_GAP=[0,.5,1,1.5,2,3,4,6];
@@ -1535,7 +1542,7 @@ function listenCards(d){ const L=liveCards(d); return state.settings.listenAll?L
 function renderListen(){
   const d=deckById(scr.deckId), cs=listenCards(d), S=state.settings;
   if(!cs.length){ toast("No cards to listen to yet"); return go("deck",{deckId:d.id}); }
-  scr.i=Math.max(0,Math.min(scr.i||0,cs.length-1)); scr.gen=(scr.gen||0)+1; scr.playing=false;
+  scr.i=Math.max(0,Math.min(scr.i||0,cs.length-1)); scr.gen=(scr.gen||0)+1; scr.playing=false; scr.pending&&scr.pending(null);
   try{speechSynthesis.cancel();}catch(e){}
   const think=listenThink(), plain=d.ordered&&S.listenList;
   app.innerHTML=`${topbar(d,"Listen","listen")}
@@ -1546,7 +1553,9 @@ function renderListen(){
     <div class="row"><button class="btn ghost" id="lPrev">◀</button>
       <button class="btn green" id="lPlay" style="flex:2">▶ Play</button>
       <button class="btn ghost" id="lNext">▶▶</button></div>
+    <div class="row" id="lAns" style="margin-top:10px;display:${S.listenVoice&&SR&&!plain?"flex":"none"}"><button class="btn red" id="lNo">❌ Missed</button><button class="btn green" id="lYes">✅ Got it</button></div>
     <div class="row" style="margin-top:10px">
+      ${!plain&&SR?`<button class="btn ghost small" id="lVoice">🎤 Voice answers: ${S.listenVoice?"on":"off"}</button>`:""}
       ${d.ordered?`<button class="btn ghost small" id="lStyle">📜 Style: ${plain?"just read the list":"quiz me"}</button>`:""}
       ${lsel("lRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}
       ${lsel("lThink",plain?"⏱ Pause between":"⏱ Think time",plain?LISTEN_GAP:LISTEN_THINK,plain?listenGap():think," s")}
@@ -1564,9 +1573,22 @@ function renderListen(){
     let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
     u.onend=fin; u.onerror=fin; setTimeout(fin,3000+text.length*140/rate);   // safety net: some browsers never fire onend
   });
+  const voiceOn=()=>!!(SR&&state.settings.listenVoice&&!plain);
+  const hear=ms=>new Promise(res=>{   // resolves true (got it) / false (missed) / null (nothing heard) / "error"; buttons and ↑↓ resolve it too
+    let done=false, rec=null, t=null;
+    const fin=v=>{ if(done) return; done=true; me.pending=null; clearTimeout(t); try{rec&&rec.abort();}catch(e){} res(v); };
+    me.pending=fin; t=setTimeout(()=>fin(null),ms);
+    try{
+      rec=new SR(); rec.lang="en-US"; rec.interimResults=true; rec.maxAlternatives=3; rec.continuous=false;
+      rec.onresult=e=>{ for(let r=e.resultIndex;r<e.results.length;r++) for(let a=0;a<e.results[r].length;a++){ const v=judgeSpeech(e.results[r][a].transcript); if(v!==null) return fin(v); } };
+      rec.onerror=e=>{ if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)) fin("error:"+e.error); };
+      rec.onend=()=>{ if(!done) try{rec.start();}catch(x){ fin("error"); } };   // Chrome stops after a quiet moment; keep listening until the window closes
+      rec.start();
+    }catch(e){ fin("error"); }
+  });
   const wait=ms=>new Promise(res=>setTimeout(res,ms));
   async function play(){
-    const g=++me.gen; setPlay(true);
+    const g=++me.gen; me.pending&&me.pending(null); setPlay(true);
     const live=()=>scr===me&&me.gen===g;
     try{ navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){}
     while(live()){
@@ -1581,15 +1603,24 @@ function renderListen(){
       stat("🤔 Your turn: say it in your head"); bar(think); await wait(think); if(!live()) return;
       bar(0); $i("card").classList.add("flipped"); me.flipped=true; sfx("flip"); stat("🔈 Answer…");
       const b=listenSide(d,c,"back"); await say(b.t,b.l); if(!live()) return;
-      // a hook for later: this is where a ✅ / ❌ answer could be collected before moving on
+      if(voiceOn()){
+        stat("🎤 Say yes or no…"); bar(5000); const ans=await hear(5000); if(!live()) return; bar(0);
+        if(ans===true||ans===false){
+          scoreListen(d,c.i,ans); const cd=document.querySelector(".card3d"); cd&&cd.classList.add(ans?"pop":"shake"); sfx(ans?"good":"bad");
+          stat(ans?"✅ Got it":"❌ Missed");
+        } else if(typeof ans==="string"){
+          state.settings.listenVoice=false; save(); $i("lAns").style.display="none"; $i("lVoice").textContent="🎤 Voice answers: off";
+          toast("🎤 Can't use the microphone. Voice answers turned off"); stat("");
+        } else stat("🤷 Didn't catch that, not scored");
+      }
       await wait(Math.max(800,think*.3)); if(!live()) return;
       if(me.i<cs.length-1) me.i++;
       else if(state.settings.listenLoop) me.i=0;
       else { me.gen++; setPlay(false); me.i=0; stat("🎉 That's the whole set. Press play to hear it again."); toast("🎧 Finished!"); return; }
     }
   }
-  const pause=()=>{ me.gen++; setPlay(false); try{speechSynthesis.cancel();}catch(e){} bar(0); stat("⏸ Paused"); };
-  const jump=n=>{ const was=me.playing; me.gen++; try{speechSynthesis.cancel();}catch(e){}
+  const pause=()=>{ me.gen++; me.pending&&me.pending(null); setPlay(false); try{speechSynthesis.cancel();}catch(e){} bar(0); stat("⏸ Paused"); };
+  const jump=n=>{ const was=me.playing; me.gen++; me.pending&&me.pending(null); try{speechSynthesis.cancel();}catch(e){}
     me.i=Math.max(0,Math.min(cs.length-1,me.i+n)); show(plain); bar(0); if(was) play(); else { setPlay(false); stat(""); } };
   me.toggle=()=>me.playing?pause():play(); me.jump=jump;
   $i("lPlay").onclick=me.toggle; $i("lPrev").onclick=()=>jump(-1); $i("lNext").onclick=()=>jump(1);
@@ -1597,6 +1628,13 @@ function renderListen(){
   $i("lRate").onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur();
     if(me.playing){ try{speechSynthesis.cancel();}catch(x){} play(); } };   // restart the current card at the new speed
   $i("lThink").onchange=e=>{ if(plain) state.settings.listenGap=+e.target.value; else state.settings.listenThink=+e.target.value; save(); e.target.blur(); };
+  $i("lYes").onclick=()=>me.pending&&me.pending(true); $i("lNo").onclick=()=>me.pending&&me.pending(false);
+  if(SR&&!plain) $i("lVoice").onclick=async()=>{
+    const on=!state.settings.listenVoice;
+    if(on){ try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(t=>t.stop()); }catch(e){ toast("🎤 Microphone is blocked. Allow it in the site settings"); return; } }
+    state.settings.listenVoice=on; save(); $i("lVoice").textContent=`🎤 Voice answers: ${on?"on":"off"}`; $i("lAns").style.display=on?"flex":"none";
+    if(on) toast("🎤 After each answer, say yes or no");
+  };
   $i("lLoop").onclick=()=>{ state.settings.listenLoop=!state.settings.listenLoop; save(); $i("lLoop").textContent=`🔁 Loop: ${state.settings.listenLoop?"on":"off"}`; };
   $i("lAll").onclick=()=>{ state.settings.listenAll=!state.settings.listenAll; save(); scr.i=0; renderListen(); };
   show(plain); stat("Press ▶ Play to start");
@@ -1970,6 +2008,8 @@ document.addEventListener("keydown",e=>{
   }
   if(n==="listen"&&scr.toggle){
     if(e.key===" "||e.key==="Enter"){ e.preventDefault(); scr.toggle(); }
+    if(e.key==="ArrowUp"&&scr.pending){ e.preventDefault(); scr.pending(true); }
+    if(e.key==="ArrowDown"&&scr.pending){ e.preventDefault(); scr.pending(false); }
     if(e.key==="ArrowRight") scr.jump(1);
     if(e.key==="ArrowLeft") scr.jump(-1);
   }
