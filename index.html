@@ -119,7 +119,10 @@ h1,h2{margin:0}
 .mode.green{border-left:8px solid #00b894}.mode.blue{border-left:8px solid #6c5ce7}.mode.orange{border-left:8px solid #ff9f43}
 .modal ol,.modal ul{padding-left:20px;margin:8px 0;font-weight:600;line-height:1.45}
 .seg{display:flex;gap:4px;background:#ece9ff;border-radius:99px;padding:4px;margin:0 0 12px}.seg button{flex:1 1 auto;min-width:0;white-space:nowrap;border:0;border-radius:99px;padding:9px 4px;font:inherit;font-weight:800;font-size:.78rem;color:#6a64a0;background:transparent;cursor:pointer}.seg button.on{background:#fff;color:#2d2a4a;box-shadow:0 2px 0 rgba(0,0,0,.12)}
-.mode.purple{border-left:8px solid #a29bfe}.mode.red{border-left:8px solid #ff6b81}
+.mode.purple{border-left:8px solid #a29bfe}.mode.red{border-left:8px solid #ff6b81}.mode.pink{border-left:8px solid #fd79a8}
+.listen .say,.listen .tap{display:none}.listen .card{cursor:default}
+.lsel{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#6c5ce7;font-weight:800;font-size:.9rem;padding:4px 6px 4px 12px;border-radius:14px;box-shadow:0 4px 0 #d6d1ff}.lsel select{font:inherit;font-weight:800;color:#6c5ce7;background:#f1efff;border:0;border-radius:10px;padding:6px 4px}
+.lbar{margin:10px 0 0}.lbar i{transition:width linear}.lstat{text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.2);margin-top:6px;min-height:1.4em}
 .pk-head{position:sticky;top:0;z-index:6;background:rgba(255,255,255,.97);border-radius:0 0 22px 22px;padding:12px 14px 10px;margin:0 -6px 12px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
 .pkcount{font-weight:900;margin-bottom:8px}
 .pk-head input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2px solid #dcd8ff;background:#faf9ff}
@@ -963,6 +966,120 @@ zephyr (n.)|A soft, gentle breeze|A warm zephyr stirred the curtains.|ZEF-er`);
 const VOCAB = [...VOCAB_A,...VOCAB_B].sort((x,y)=>x[0].localeCompare(y[0]));
 const VOCAB_RARE = new Set(VOCAB_B.map(c=>c[0]));
 
+const MEASURES = `🧭 Which system uses cups?|🇺🇸 US customary
+🧭 Which system uses tablespoons and teaspoons?|🇺🇸 US customary (metric recipes use mL for small amounts)
+🧭 Which system uses fluid ounces?|🇺🇸 US customary
+🧭 Which system uses pints, quarts and gallons?|🇺🇸 US customary (the UK has its own bigger pint)
+🧭 Which system uses pounds and ounces?|🇺🇸 US customary (older UK recipes too)
+🧭 Which system uses inches and feet?|🇺🇸 US customary
+🧭 Which system uses °F?|🇺🇸 US customary
+🧭 Which system uses grams and kilograms?|🌍 Metric
+🧭 Which system uses milliliters (mL) and liters (L)?|🌍 Metric
+🧭 Which system uses millimeters, centimeters and meters?|🌍 Metric
+🧭 Which system uses °C?|🌍 Metric
+🧭 Weight and volume: which units go together in metric?|🌍 Weight: g, kg ~ Volume: mL, L ~ Length: mm, cm, m ~ Temp: °C
+🧭 What is the US kitchen "team"?|🇺🇸 Volume: tsp, tbsp, fl oz, cup, pint, quart, gallon ~ Weight: oz, lb ~ Length: in ~ Temp: °F
+🧭 Which pairs with grams: ounces or milliliters?|Ounces (both are weight, g ↔ oz). Milliliters are volume (↔ cups).
+🧭 Which pairs with cups: grams or milliliters?|Milliliters (both are volume, cup ↔ mL). Grams are weight (↔ oz, lb).
+🧭 Which pairs with pounds: kilograms or liters?|Kilograms (both are weight, lb ↔ kg). Liters are volume.
+🧭 Which pairs with quarts: liters or kilograms?|Liters (both are volume, quart ≈ liter). Kilograms are weight.
+🧭 Which pairs with inches: centimeters or grams?|Centimeters (both are length, in ↔ cm).
+🧭 Is an ounce a weight or a volume?|Both! "oz" is weight. "fl oz" (fluid ounce) is volume. They are not the same thing.
+🧭 Cups are weight or volume?|Volume. A cup of flour weighs less than a cup of sugar.
+🧭 Is a US pint the same as a UK pint?|No. US pint = 16 fl oz (473 mL). UK pint = 20 fl oz (568 mL).
+🧭 What do UK and Australian recipes usually use?|Mostly metric (g, mL, °C). A "metric cup" is 250 mL.
+🧭 Which is bigger: a US quart or a liter?|A liter (about 5% bigger). A quart is 946 mL.
+🧭 Which is bigger: an ounce or a gram?|An ounce, by a lot. 1 oz ≈ 28 g.
+🧭 Which is bigger: a pound or a kilogram?|A kilogram. 1 kg ≈ 2.2 lb.
+🧭 Which is bigger: a tablespoon or a teaspoon?|A tablespoon. 1 tbsp = 3 tsp.
+🔤 What do tsp, tbsp, fl oz mean?|teaspoon, tablespoon, fluid ounce
+🔤 What do g, kg, mL, L mean?|gram, kilogram, milliliter, liter
+🔤 What do oz, lb, in mean?|ounce, pound, inch
+⚖️ 1 oz ≈ ? g|about 28 g (call it 30 for quick math)
+⚖️ 28 g ≈ ? oz|about 1 oz
+⚖️ 1 lb ≈ ? g|about 454 g (call it 450)
+⚖️ 450 g ≈ ? lb|about 1 lb
+⚖️ 1 lb = ? oz|16 oz
+⚖️ 1 kg ≈ ? lb|about 2.2 lb
+⚖️ 2.2 lb ≈ ? kg|about 1 kg
+⚖️ 1 kg = ? g|1000 g
+⚖️ 500 g ≈ ? lb|a bit over 1 lb (about 1.1 lb)
+⚖️ 250 g ≈ ?|about ½ lb (a little over 8 oz, 9 oz)
+⚖️ 100 g ≈ ? oz|about 3½ oz
+⚖️ ½ lb ≈ ? g|about 225 g
+⚖️ ¼ lb ≈ ? g|about 113 g (call it 110)
+⚖️ 8 oz ≈ ? g|about 227 g
+⚖️ 4 oz ≈ ? g|about 113 g
+🥣 1 cup ≈ ? mL|about 240 mL (US cup)
+🥣 250 mL ≈ ? cup|about 1 cup (metric cup)
+🥣 1 cup = ? fl oz|8 fl oz
+🥣 8 fl oz = ? cup|1 cup
+🥣 1 fl oz ≈ ? mL|about 30 mL (= 2 tbsp)
+🥣 1 tbsp ≈ ? mL|about 15 mL
+🥣 15 mL ≈ ?|1 tbsp
+🥣 1 tsp ≈ ? mL|about 5 mL
+🥣 5 mL ≈ ?|1 tsp
+🥣 1 tbsp = ? tsp|3 tsp
+🥣 3 tsp = ?|1 tbsp
+🥣 1 cup = ? tbsp|16 tbsp
+🥣 ¼ cup = ? tbsp|4 tbsp
+🥣 ⅓ cup ≈ ? mL|about 80 mL
+🥣 ½ cup ≈ ? mL|about 120 mL
+🥣 ¼ cup ≈ ? mL|about 60 mL
+🥣 2 cups = ?|1 pint
+🥣 1 pint = ? cups|2 cups (16 fl oz)
+🥣 2 pints = ?|1 quart
+🥣 1 quart = ? cups|4 cups
+🥣 1 quart ≈ ? mL|about 946 mL (a bit under 1 L)
+🥣 4 quarts = ?|1 gallon
+🥣 1 gallon = ? cups|16 cups
+🥣 1 gallon ≈ ? L|about 3.8 L
+🥣 1 L ≈ ? cups|a bit over 4 cups (about 4¼)
+🥣 1 L ≈ ? quart|a bit over 1 quart
+🥣 1 L = ? mL|1000 mL
+🥣 500 mL ≈ ? cups|about 2 cups (a little over)
+🥣 750 mL ≈ ? cups|about 3 cups
+🥣 125 mL ≈ ? cup|about ½ cup
+🧈 1 stick of butter = ? cup|½ cup (8 tbsp, 4 oz)
+🧈 1 stick of butter ≈ ? g|about 113 g
+🧈 1 cup of butter (2 sticks) ≈ ? g|about 227 g
+🧈 100 g butter ≈ ?|about 7 tbsp (just under ½ cup)
+🥄 1 cup of flour ≈ ? g|about 120 g
+🥄 120 g of flour ≈ ?|about 1 cup
+🥄 1 cup of sugar ≈ ? g|about 200 g
+🥄 200 g of sugar ≈ ?|about 1 cup
+🥄 1 cup of brown sugar (packed) ≈ ? g|about 210 g
+🥄 1 cup of powdered sugar ≈ ? g|about 120 g
+🥄 1 cup of water or milk ≈ ? g|about 240 g (1 mL ≈ 1 g)
+🥄 1 cup of honey ≈ ? g|about 340 g
+🥄 1 cup of uncooked rice ≈ ? g|about 185 g
+🥄 1 cup of rolled oats ≈ ? g|about 90 g
+🥄 1 cup of cocoa powder ≈ ? g|about 85 g
+🥄 1 large egg ≈ ? g|about 50 g (without shell)
+📏 1 inch = ? cm|2.54 cm (25.4 mm)
+📏 2.5 cm ≈ ?|about 1 inch
+📏 1 cm = ? mm|10 mm
+📏 1 cm ≈ ? inch|about 0.4 inch
+📏 ½ inch ≈ ? cm|about 1.3 cm (13 mm)
+📏 ¼ inch ≈ ? mm|about 6 mm
+📏 1 foot = ? inches|12 inches (about 30 cm)
+📏 9-inch cake pan ≈ ? cm|about 23 cm
+📏 8-inch pan ≈ ? cm|about 20 cm
+📏 1 m ≈ ?|a bit over 3 feet (39 inches)
+🔥 350°F ≈ ? °C|about 175°C (UK recipes often say 180°C)
+🔥 175°C ≈ ? °F|about 350°F
+🔥 300°F ≈ ? °C|about 150°C
+🔥 325°F ≈ ? °C|about 165°C
+🔥 375°F ≈ ? °C|about 190°C
+🔥 400°F ≈ ? °C|about 200°C
+🔥 425°F ≈ ? °C|about 220°C
+🔥 450°F ≈ ? °C|about 230°C
+🔥 200°C ≈ ? °F|about 400°F
+🔥 180°C ≈ ? °F|about 350°F (UK "gas mark 4")
+🔥 Water boils at ? °F / °C|212°F / 100°C
+🔥 Water freezes at ? °F / °C|32°F / 0°C
+🔥 Fully cooked chicken is ? °F / °C|165°F / 74°C`.split("\n").map(l=>{const [q,a]=l.split("|");return [q,a.replace(/ ~ /g,"\n")]});
+
 const BUILTIN = [
   {id:"planets", name:"Planets from the Sun", emoji:"🪐", ordered:true, builtin:true,
    items:["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]},
@@ -975,6 +1092,8 @@ const BUILTIN = [
    note:"Days, months, weather, numbers to 100, school things, food, clothes, feelings and handy phrases. Tap 🔊 to hear it."},
   {id:"vocab-adv", name:"Vocabulary Picker", emoji:"🧠", ordered:false, pool:true, defaultIn:true, lang:"en-US", sayWord:true, rare:VOCAB_RARE, cards:VOCAB, builtin:true,
    note:"544 words: useful ones a step above everyday, plus ✨ obscure but delightful ones. Each word has a simple respelling (capitals mark the stressed syllable) and a 🔊 button to hear it. Everything starts in your deck. Tap 🧺 Pick cards to scroll the list and 📚 shelve the words you don't want, or filter to just the obscure ones."},
+  {id:"measures", name:"Kitchen Measures", emoji:"🥣", ordered:false, cards:MEASURES, builtin:true,
+   note:"Cooking conversions, roughly. Which units belong to US vs metric, then oz, lb, g, cups, pints, quarts, mL, inches, mm and oven temperatures. Numbers are rounded to be easy to remember. Tap ⇄ to flip direction (answer → question)."},
   {id:"states", name:"US States A–Z", emoji:"🗽", ordered:true, items:STATES, builtin:true},
   {id:"presidents", name:"US Presidents", emoji:"🏛️", ordered:true, items:PRESIDENTS, builtin:true},
   {id:"japanese", name:"Japanese Basics", emoji:"🇯🇵", ordered:false, lang:"ja-JP", cards:JP, builtin:true,
@@ -1113,6 +1232,10 @@ const MODE_INFO = {
   picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
     long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
       <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
+  listen: {emoji:"🎧", name:"Listen", short:()=>"Hands-free: it reads each card aloud, gives you time to think, then reads the answer.",
+    long:()=>`<p>An <b>auto-play</b> mode. Press ▶ and it runs by itself, so you can listen while you walk, cook or drive.</p>
+      <ol><li>It reads the front of the card aloud.</li><li>Then it waits so you can <b>say the answer in your head</b>. The bar shows the time left.</li><li>It flips the card, reads the answer, and moves on to the next card.</li></ol>
+      <ul><li><b>⏱ Think time</b> sets the pause (1 to 6 seconds). Language decks read each side in the right language.</li><li>On <b>ordered decks</b> (states, presidents…), <b>📜 Style</b> switches to <b>just read the list</b>: each item is read in order with a short gap you choose (0 to 6 seconds, default 0.5), no quiz. Pair it with <b>Cards: whole deck</b> to hear everything.</li><li><b>🗣️ Speed</b> changes how fast the voice talks (0.6× to 2×). It only affects Listen, not the 🔊 buttons.</li><li><b>🔁 Loop</b> starts over when it reaches the end.</li><li><b>Cards</b> switches between your unlocked cards (same as Study) and the whole deck.</li><li>Nothing is scored here, so it never changes your progress.</li><li>Keep the screen on and the sound up. Most phones pause speech when the screen locks.</li></ul>`},
   streak: {emoji:"🔥", name:"Run", short:()=>`Go through the chain in order. Get the last ${state.settings.streakN} right in a row to clear it and unlock more. You choose whether a miss rewinds you.`,
     long:()=>`<p>For <b>ordered decks</b>: say the order itself, like the states or presidents in a row.</p>
       <ol><li>Each card shows the last 3 items and a blank. Fill it in out loud, flip, then mark it.</li><li>Get the <b>last ${state.settings.streakN} cards in a row</b> right to clear the run and unlock more cards.</li></ol>
@@ -1122,6 +1245,7 @@ const KEYS = {
   picker:[],
   study:[["Space","Flip the card"],["→","Next card"],["←","Previous card"]],
   practice:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]],
+  listen:[["Space","Pause / play"],["→","Next card"],["←","Previous card"]],
   streak:[["Space","Flip the card"],["→ or ↑","✅ Got it"],["← or ↓","❌ Missed"]]
 };
 function keysHTML(mode){
@@ -1151,15 +1275,15 @@ function txt(s,big=true){
 const pronHTML = p => `<div class="pron">🗣️ ${esc(p)}</div>`;
 const sayBtn = (t,l) => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="${esc(t)}" data-l="${esc(l||"")}">🔊</span>`;
 let curSay=null, warnedVoice=false;
-function speak(t,lang="ja-JP"){
-  if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return; }
+function speak(t,lang="ja-JP",rate=.85){
+  if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return null; }
   t=t.replace(/[0-9#*]\uFE0F?\u20E3/g,"").replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu,"").replace(/\s+/g," ").trim();   // don't read emojis aloud
-  if(!t) return;
-  const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=.85;
+  if(!t) return null;
+  const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=rate;
   const norm=x=>(x||"").replace("_","-").toLowerCase(), want=norm(lang), pre=want.slice(0,2), voices=syn.getVoices();
   const v=voices.find(v=>norm(v.lang)===want)||voices.find(v=>norm(v.lang).startsWith(pre));
   if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No voice for this language on this device"); }
-  syn.cancel(); syn.speak(u);
+  syn.cancel(); syn.speak(u); return u;
 }
 function autoSay(){
   if(!state.settings.speak||!curSay) return;
@@ -1282,9 +1406,9 @@ function cheerTier(c,was,run,record){
 /* ================= Router ================= */
 const app=$("#app");
 let scr={name:"home"};
-function go(name,extra={}){ scr={name,...extra}; flipHook=null; render(); window.scrollTo(0,0); }
+function go(name,extra={}){ if(scr.name==="listen"){ scr.gen=-1; try{speechSynthesis.cancel();}catch(e){} } scr={name,...extra}; flipHook=null; render(); window.scrollTo(0,0); }
 function render(){
-  ({home:renderHome,deck:renderDeck,study:renderStudy,practice:renderPractice,streak:renderStreak,picker:renderPicker})[scr.name]();
+  ({home:renderHome,deck:renderDeck,study:renderStudy,practice:renderPractice,streak:renderStreak,picker:renderPicker,listen:renderListen})[scr.name]();
 }
 
 /* ================= Home ================= */
@@ -1340,6 +1464,7 @@ function renderDeck(){
     <div class="modes">
       <button class="mode blue" id="bStudy"><span class="me">📖</span><span><b>Study</b><small>${MODE_INFO.study.short()}</small></span></button>
       <button class="mode green" id="bPractice"><span class="me">🎯</span><span><b>Practice</b><small>${MODE_INFO.practice.short()}</small></span></button>
+      <button class="mode pink" id="bListen"><span class="me">🎧</span><span><b>Listen</b><small>${MODE_INFO.listen.short()}</small></span></button>
       ${d.ordered?`<button class="mode orange" id="bStreak"><span class="me">🔥</span><span><b>Run</b><small>${MODE_INFO.streak.short()}</small></span></button>`:`<button class="mode purple" id="bPick"><span class="me">🧺</span><span><b>Pick cards</b><small>${(d.pool&&!d.defaultIn)?`Scroll a big list and add the cards you want. ${t} added so far.`:`Scroll every card and shelve the ones you don't want. ${t} of ${d.cards.length} in the deck.`}</small></span></button>`}
     </div>
     <div class="panel"><h3>Cards</h3><div class="legend">${legend}</div><div class="chips">${chips}</div></div>
@@ -1356,6 +1481,7 @@ function renderDeck(){
     </div>`;
   $("#bStudy").onclick=()=>go("study",{deckId:d.id,i:0});
   $("#bPractice").onclick=()=>go("practice",{deckId:d.id,sessionStreak:0});
+  $("#bListen").onclick=()=>go("listen",{deckId:d.id,i:0});
   if(d.ordered) $("#bStreak").onclick=()=>startStreak(d);
   const bf=$("#bFocus"); if(bf) bf.onclick=()=>go("practice",{deckId:d.id,sessionStreak:0,focus:"review"});
   const bm=$("#bFocusM"); if(bm) bm.onclick=()=>go("practice",{deckId:d.id,sessionStreak:0,focus:"missed"});
@@ -1391,6 +1517,89 @@ function renderStudy(){
   $("#prev").onclick=()=>{scr.i--;scr.anim="cardIn";renderStudy();};
   $("#next").onclick=()=>{scr.i++;scr.anim="cardIn";renderStudy();};
   if(!d.ordered) $("#arch").onclick=()=>{ celebrate(shelveCard(d,c.i)); toast("📚 Shelved"); scr.anim="cardIn"; renderStudy(); };
+}
+
+/* ================= Listen (hands-free auto-play: read front, think, read back) ================= */
+const LISTEN_RATE=[.6,.75,.85,1,1.15,1.3,1.5,1.75,2];
+const listenRate=()=>state.settings.listenRate||.85;
+const LISTEN_THINK=[1,2,3,4,5,6], LISTEN_GAP=[0,.5,1,1.5,2,3,4,6];
+const listenThink=()=>Math.min(6,state.settings.listenThink||3), listenGap=()=>{ const g=state.settings.listenGap; return g===undefined?.5:Math.min(6,g); };
+const lsel=(id,label,opts,cur,unit)=>`<label class="lsel">${label}<select id="${id}">${opts.map(v=>`<option value="${v}" ${v===cur?"selected":""}>${v}${unit}</option>`).join("")}</select></label>`;
+function listenSide(d,c,side){   // what to say, and in which language
+  if(d.ordered){ if(side==="back") return {t:c.a,l:"en-US"}; return {t:c.i===0?"Start":c.q,l:"en-US"}; }
+  const text=(side==="front"?c.q:c.a).split("\n").join(". ");
+  const foreign=d.lang&&!d.sayWord&&((side==="front")===(c.sayOn==="front"));
+  return {t:text,l:foreign?d.lang:"en-US"};
+}
+function listenCards(d){ const L=liveCards(d); return state.settings.listenAll?L:L.slice(0,P(d).unlocked); }
+function renderListen(){
+  const d=deckById(scr.deckId), cs=listenCards(d), S=state.settings;
+  if(!cs.length){ toast("No cards to listen to yet"); return go("deck",{deckId:d.id}); }
+  scr.i=Math.max(0,Math.min(scr.i||0,cs.length-1)); scr.gen=(scr.gen||0)+1; scr.playing=false;
+  try{speechSynthesis.cancel();}catch(e){}
+  const think=listenThink(), plain=d.ordered&&S.listenList;
+  app.innerHTML=`${topbar(d,"Listen","listen")}
+    <div class="meter"><small id="lCount"></small></div>
+    <div id="stage" class="listen"></div>
+    <div class="bar lbar"><i id="lBar" style="width:0"></i></div>
+    <div class="lstat" id="lStat"></div>
+    <div class="row"><button class="btn ghost" id="lPrev">◀</button>
+      <button class="btn green" id="lPlay" style="flex:2">▶ Play</button>
+      <button class="btn ghost" id="lNext">▶▶</button></div>
+    <div class="row" style="margin-top:10px">
+      ${d.ordered?`<button class="btn ghost small" id="lStyle">📜 Style: ${plain?"just read the list":"quiz me"}</button>`:""}
+      ${lsel("lRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}
+      ${lsel("lThink",plain?"⏱ Pause between":"⏱ Think time",plain?LISTEN_GAP:LISTEN_THINK,plain?listenGap():think," s")}
+      <button class="btn ghost small" id="lLoop">🔁 Loop: ${S.listenLoop?"on":"off"}</button>
+      <button class="btn ghost small" id="lAll">🃏 Cards: ${S.listenAll?"whole deck":"unlocked"}</button></div>`;
+  bindBack(d); bindInfo("listen");
+  const me=scr;
+  const $i=id=>document.getElementById(id);
+  const show=(flipped)=>{ const c=cs[me.i]; $i("stage").innerHTML=cardHTML(c,"cardIn",flipped); me.flipped=flipped; $i("lCount").textContent=`Card ${me.i+1} of ${cs.length}`; };
+  const setPlay=on=>{ me.playing=on; $i("lPlay").textContent=on?"⏸ Pause":"▶ Play"; $i("lPlay").className="btn "+(on?"orange":"green"); };
+  const bar=(ms)=>{ const b=$i("lBar"); if(!b) return; b.style.transition="none"; b.style.width="0"; if(ms){ void b.offsetWidth; b.style.transition=`width ${ms}ms linear`; b.style.width="100%"; } };
+  const stat=t=>{ const e=$i("lStat"); if(e) e.textContent=t; };
+  const say=(text,lang)=>new Promise(res=>{
+    const rate=listenRate(), u=speak(text,lang,rate); if(!u) return setTimeout(res,600);
+    let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
+    u.onend=fin; u.onerror=fin; setTimeout(fin,3000+text.length*140/rate);   // safety net: some browsers never fire onend
+  });
+  const wait=ms=>new Promise(res=>setTimeout(res,ms));
+  async function play(){
+    const g=++me.gen; setPlay(true);
+    const live=()=>scr===me&&me.gen===g;
+    try{ navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){}
+    while(live()){
+      const c=cs[me.i], think=listenThink()*1000;
+      if(plain){   // clean list: just read each item straight through
+        show(true); stat("🔈 Listen…"); const t=listenSide(d,c,"back"); await say(t.t,t.l); if(!live()) return; await wait(listenGap()*1000); if(!live()) return;
+        if(me.i<cs.length-1) me.i++; else if(state.settings.listenLoop) me.i=0; else { me.gen++; setPlay(false); me.i=0; stat("🎉 That's the whole list. Press play to hear it again."); toast("🎧 Finished!"); return; }
+        continue;
+      }
+      show(false); stat("🔈 Listen…");
+      const f=listenSide(d,c,"front"); await say(f.t,f.l); if(!live()) return;
+      stat("🤔 Your turn: say it in your head"); bar(think); await wait(think); if(!live()) return;
+      bar(0); $i("card").classList.add("flipped"); me.flipped=true; sfx("flip"); stat("🔈 Answer…");
+      const b=listenSide(d,c,"back"); await say(b.t,b.l); if(!live()) return;
+      // a hook for later: this is where a ✅ / ❌ answer could be collected before moving on
+      await wait(Math.max(800,think*.3)); if(!live()) return;
+      if(me.i<cs.length-1) me.i++;
+      else if(state.settings.listenLoop) me.i=0;
+      else { me.gen++; setPlay(false); me.i=0; stat("🎉 That's the whole set. Press play to hear it again."); toast("🎧 Finished!"); return; }
+    }
+  }
+  const pause=()=>{ me.gen++; setPlay(false); try{speechSynthesis.cancel();}catch(e){} bar(0); stat("⏸ Paused"); };
+  const jump=n=>{ const was=me.playing; me.gen++; try{speechSynthesis.cancel();}catch(e){}
+    me.i=Math.max(0,Math.min(cs.length-1,me.i+n)); show(plain); bar(0); if(was) play(); else { setPlay(false); stat(""); } };
+  me.toggle=()=>me.playing?pause():play(); me.jump=jump;
+  $i("lPlay").onclick=me.toggle; $i("lPrev").onclick=()=>jump(-1); $i("lNext").onclick=()=>jump(1);
+  if(d.ordered) $i("lStyle").onclick=()=>{ state.settings.listenList=!state.settings.listenList; save(); renderListen(); };
+  $i("lRate").onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur();
+    if(me.playing){ try{speechSynthesis.cancel();}catch(x){} play(); } };   // restart the current card at the new speed
+  $i("lThink").onchange=e=>{ if(plain) state.settings.listenGap=+e.target.value; else state.settings.listenThink=+e.target.value; save(); e.target.blur(); };
+  $i("lLoop").onclick=()=>{ state.settings.listenLoop=!state.settings.listenLoop; save(); $i("lLoop").textContent=`🔁 Loop: ${state.settings.listenLoop?"on":"off"}`; };
+  $i("lAll").onclick=()=>{ state.settings.listenAll=!state.settings.listenAll; save(); scr.i=0; renderListen(); };
+  show(plain); stat("Press ▶ Play to start");
 }
 
 /* ================= Practice (random, mastery) ================= */
@@ -1751,13 +1960,18 @@ function newDeckModal(){
 document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) b.blur(); });
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){ const ov=document.querySelectorAll(".overlay"); if(ov.length){ ov[ov.length-1].remove(); return; } }
-  if(modalOpen()||/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if(modalOpen()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   const n=scr.name;
   if(e.key===" "||e.key==="Enter"){ if(["study","practice","streak"].includes(n)){ e.preventDefault(); flipCard(); } }
   if(n==="practice"||n==="streak"){
     const f=n==="practice"?practiceAnswer:streakAnswer;
     if(e.key==="ArrowRight"||e.key==="ArrowUp"){ e.preventDefault(); f(true); }
     if(e.key==="ArrowLeft"||e.key==="ArrowDown"){ e.preventDefault(); f(false); }
+  }
+  if(n==="listen"&&scr.toggle){
+    if(e.key===" "||e.key==="Enter"){ e.preventDefault(); scr.toggle(); }
+    if(e.key==="ArrowRight") scr.jump(1);
+    if(e.key==="ArrowLeft") scr.jump(-1);
   }
   if(n==="study"){
     if(e.key==="ArrowRight"&&$("#next")&&!$("#next").disabled) $("#next").click();
