@@ -1228,7 +1228,7 @@ const MODE_INFO = {
   practice: {emoji:"🎯", name:"Practice", short:()=>`Cards come up in random order. Get one right ${state.settings.mastery} times in a row to master it.`,
     long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
       <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
-      <ul><li><b>🎤 Voice</b> (Chrome works best; on Japanese decks はい / いいえ also work for yes / no) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count; Japanese is compared in kana, so kanji the recognizer writes may not match), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. After a match it <b>🔈 reads the answer back</b> (nice for languages) or, with <b>🔔 Just ding</b>, only dings and moves on; that choice is remembered for each deck. It also says it out loud when your Run is cleared. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
+      <ul><li><b>🎤 Voice</b> (Chrome works best; when a Japanese answer is expected, the commands are Japanese: こたえ to flip, はい / いいえ for yes / no) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count; Japanese is compared in kana, so kanji the recognizer writes may not match), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. After a match it <b>🔈 reads the answer back</b> (nice for languages) or, with <b>🔔 Just ding</b>, only dings and moves on; that choice is remembered for each deck. It also says it out loud when your Run is cleared. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
   picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
     long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
       <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
@@ -1524,16 +1524,17 @@ function renderStudy(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const SAID_NO=/\b(no|nope|nah|not|wrong|incorrect|miss|missed|again|fail|failed|bad)\b/, SAID_YES=/\b(yes|yeah|yep|yup|yea|right|correct|got it|good|nailed it)\b/;
 const SAID_READY=/\b(answer|ready|flip|show|reveal|done|next|okay|ok|go|got it|i know)\b/;
-const JA_NO=/(いいえ|イイエ|いや|イヤ|ノー|ちがう|違う|だめ|ダメ|ブー)/, JA_YES=/(はい|ハイ|ええ|うん|イエス|せいかい|正解|そう)/;   // the Japanese recognizer also writes English yes/no as イエス / ノー
-const judgeSpeech=t=>{ if(JA_NO.test(t)) return false; if(JA_YES.test(t)) return true; t=t.toLowerCase(); return SAID_NO.test(t)?false:SAID_YES.test(t)?true:null; };
-const judgeReady=t=>(SAID_READY.test(t.toLowerCase())||judgeSpeech(t)!==null||JA_FLIP.test(t))?"flip":null;   // "yes" / "no" also flip, so you can answer the same way twice
+const JA_NO=/(いいえ|いや|ちがう|違う|だめ|ダメ)/, JA_YES=/(はい|ええ|うん|そう|せいかい|正解)/, JA_READY=/(こたえ|答え|つぎ|次|わかった|わかりました)/;
+const isJa=l=>/^ja/i.test(l||"");
+// One language per card: when a Japanese answer is expected, the commands are Japanese only; otherwise English only
+const judgeSpeech=(t,lang)=>{ if(isJa(lang)) return JA_NO.test(t)?false:JA_YES.test(t)?true:null; t=t.toLowerCase(); return SAID_NO.test(t)?false:SAID_YES.test(t)?true:null; };
+const judgeReady=(t,lang)=>(isJa(lang)?(JA_READY.test(t)||judgeSpeech(t,lang)!==null):(SAID_READY.test(t.toLowerCase())||judgeSpeech(t,lang)!==null))?"flip":null;   // yes / no also flip, so you can answer the same way twice
 /* Matching what you said against the card's answer (short answers only) */
 const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 const normSpeech=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"").replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean).map(w=>w in NUMW?String(NUMW[w]):w).join(" ");
 function editDist(a,b){ const m=a.length,n=b.length; let prev=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return prev[n]; }
 const closeWord=(a,b)=>a===b||(Math.min(a.length,b.length)>=5&&editDist(a,b)<=(Math.max(a.length,b.length)>=9?2:1));
 const normJa=t=>String(t).normalize("NFKC").replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/[\s\p{P}\p{S}]/gu,"").toLowerCase();   // katakana to hiragana, drop spaces and punctuation
-const JA_FLIP=/(はい|いいえ|イエス|ノー|アンサー|あんさー|答え|こたえ|次|つぎ|オーケー|おーけー|おっけー|レディ)/;   // the Japanese recognizer writes English words in katakana
 function answerForms(c,lang){   // the short ways the answer could be said; none for long answers, which nobody recites word for word
   const ja=/^ja/i.test(lang||"");
   if(ja){ const f=normJa(c.a.split("\n")[0].replace(/[（(][^）)]*[）)]/g,"")); return f&&f.length<=30?[f]:[]; }
@@ -1602,9 +1603,10 @@ async function vcStart(){   // called after every Practice / Run card is drawn
   if(!scr.flipped){
     const f=listenSide(d,c,"front"); vc.phase="speak"; vcStat("🔈 Listen…"); await vcSay(f.t,f.l); if(!live()) return;
     const lang=listenSide(d,c,"back").l, forms=voiceMatchOn()?answerForms(c,lang):[];
-    const prompt=forms.length?"🤔 Say the answer (or “answer” to flip)":"🤔 Say “answer” when you're ready (or tap the card)";
+    const ja=isJa(lang), recLang=ja?lang:(forms.length?lang:"en-US");   // Japanese answer: listen in Japanese for the answer and for the commands
+    const prompt=ja?(forms.length?"🤔 Say the answer, or say こたえ / はい to flip":"🤔 Say こたえ when you're ready (or tap the card)"):forms.length?"🤔 Say the answer (or “answer” to flip)":"🤔 Say “answer” when you're ready (or tap the card)";
     vc.phase="think"; vcStat(prompt);
-    const r=await vcHear(t=>forms.length&&matchSpoken(t,forms,lang)?"match":judgeReady(t),{lang:forms.length?lang:"en-US",heard:t=>vcStat(`${prompt} · 👂 “${t}”`)}); if(!live()||fail(r)) return;
+    const r=await vcHear(t=>forms.length&&matchSpoken(t,forms,lang)?"match":judgeReady(t,recLang),{lang:recLang,heard:t=>vcStat(`${prompt} · 👂 “${t}”`)}); if(!live()||fail(r)) return;
     const el=$("#card"); if(!el) return;
     el.classList.add("flipped"); scr.flipped=true; sfx("flip"); flipHook&&flipHook(true);
     if(r==="match"){   // you said it: read the right answer back (good for languages) or just ding, then mark it right and move on
@@ -1614,8 +1616,9 @@ async function vcStart(){   // called after every Practice / Run card is drawn
     }
   }
   const b=listenSide(d,c,"back"); vc.phase="speak"; vcStat("🔈 Answer…"); await vcSay(b.t,b.l); if(!live()) return;
-  vc.phase="answer"; vcStat("🎤 Did you get it? Say yes or no");
-  const r=await vcHear(judgeSpeech,{lang:/^ja/i.test(d.lang||"")?"ja-JP":"en-US"}); if(!live()||fail(r)) return;   // Japanese decks: listen in Japanese so いいえ / はい count (English yes / no still work)
+  const al=isJa(b.l)?"ja-JP":"en-US";   // a Japanese answer was just read: say はい / いいえ. Otherwise yes / no
+  vc.phase="answer"; vcStat(isJa(al)?"🎤 Did you get it? Say はい (yes) or いいえ (no)":"🎤 Did you get it? Say yes or no");
+  const r=await vcHear(t=>judgeSpeech(t,al),{lang:al}); if(!live()||fail(r)) return;
   vc.phase=null; vcStat(r?"✅ Got it":"❌ Missed");
   scr.name==="practice"?practiceAnswer(!!r):streakAnswer(!!r);
 }
