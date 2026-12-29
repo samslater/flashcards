@@ -1228,7 +1228,7 @@ const MODE_INFO = {
   practice: {emoji:"🎯", name:"Practice", short:()=>`Cards come up in random order. Get one right ${state.settings.mastery} times in a row to master it.`,
     long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
       <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
-      <ul><li><b>🎤 Voice</b> (Chrome works best; when a Japanese answer is expected, the commands are Japanese: こたえ to flip, はい / いいえ for yes / no) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count; Japanese is compared in kana, so kanji the recognizer writes may not match), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. After a match it <b>🔈 reads the answer back</b> (nice for languages) or, with <b>🔔 Just ding</b>, only dings and moves on; that choice is remembered for each deck. It also says it out loud when your Run is cleared. Right and wrong answers each get their own sound (a ding or a low buzz, even with game sounds off) so you can hear the result without looking. If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
+      <ul><li><b>🎤 Voice</b> (Chrome works best; when a Japanese answer is expected, the commands are Japanese: こたえ to flip, はい / いいえ for yes / no) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count; Japanese is compared in kana, so kanji the recognizer writes may not match), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. <b>🔈 Read aloud</b> reads the front and the answer (nice for languages). With <b>🔔 Just ding</b> it reads nothing, only dings and buzzes, so you go by the screen; that choice is remembered for each deck. It also says it out loud when your Run is cleared. Right and wrong answers each get their own sound (a ding or a low buzz, even with game sounds off) so you can hear the result without looking. If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
   picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
     long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
       <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
@@ -1291,8 +1291,9 @@ function speak(t,lang="ja-JP",rate=listenRate()){
   if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No voice for this language on this device"); }
   syn.cancel(); syn.speak(u); return u;
 }
+const autoReadOn=d=>{ const v=P(d).autoRead; return v===undefined?state.settings.speak!==false:v; };   // per deck; decks you never touched keep the old global preference
 function autoSay(){
-  if(!state.settings.speak||!curSay||vcScreen()) return;   // the voice coach does its own reading
+  if(!curSay||vcScreen()||!autoReadOn(deckById(scr.deckId))) return;   // the voice coach does its own reading
   const side=scr.flipped?"back":"front";
   if(side==="front" && curSay.say2) speak(curSay.say2,curSay.lang2);
   else if(curSay.say && side===curSay.sayOn) speak(curSay.say,curSay.lang);
@@ -1485,7 +1486,6 @@ function renderDeck(){
       ${!d.ordered?`<button class="btn ghost small" id="bRev">⇄ Direction: ${p.reverse?"back → front":"front → back"}</button>`:""}
       ${d.lang&&!d.sayWord?`<button class="btn ghost small" id="bReadFront">🔈 Read the front too: ${readFront(d)?"on":"off"}</button>`:""}
       <span id="dkRateBox">${lsel("dkRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}</span>
-      ${d.lang?`<button class="btn ghost small" id="bSpeak">🗣️ Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}
       ${d.ordered?"":`<button class="btn ghost small" id="bReport">💾 Save &amp; load</button>`}
       <button class="btn ghost small" id="bSet">🎚️ Set my progress</button>
       <button class="btn ghost small" id="bReset">♻️ Reset progress</button>
@@ -1501,7 +1501,6 @@ function renderDeck(){
   if(!d.ordered) $("#bRev").onclick=()=>{ p.reverse=!p.reverse; save(); renderDeck(); };
   if(d.lang&&!d.sayWord) $("#bReadFront").onclick=()=>{ p.readFront=!readFront(d); save(); renderDeck(); toast(p.readFront?"🔈 Front will be read aloud too":"Front will stay silent"); };
   $("#dkRate").onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); };
-  if(d.lang) $("#bSpeak").onclick=()=>{ state.settings.speak=!state.settings.speak; save(); renderDeck(); if(state.settings.speak) toast("🗣️ Will read aloud"); };
   if(!d.ordered){
     $("#bPick").onclick=()=>go("picker",{deckId:d.id});
     $("#bReport").onclick=saveLoadModal;
@@ -1573,7 +1572,7 @@ const vcGood=()=>{ vc.cued=true; tone(880,.12,"sine",0,.2,true); tone(1318,.22,"
 const vcBad=(when=0)=>{ vc.cued=true; tone(260,.18,"sawtooth",when,.1,true); tone(190,.26,"sawtooth",when+.14,.1,true); };   // wrong: a low buzz
 const vcLate=()=>{ vcGood(); vcBad(.55); };   // you said it, but only after flipping: ding, then the miss buzz
 const vcWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",i*.1,.16,true));
-const readBackOn=d=>P(d).vcReadBack!==false;   // per deck: read a correct answer back, or just ding
+const readBackOn=d=>P(d).vcReadBack!==false;   // per deck: the voice coach reads cards and answers aloud, or is quiet and only dings / buzzes
 const voiceMatchOn=()=>state.settings.voiceMatch!==false;
 const vc={tok:0,pending:null,phase:null};
 const voiceOn=()=>!!(SR&&state.settings.voice);
@@ -1603,7 +1602,7 @@ function vcSay(text,lang){
 }
 const vcStat=t=>{ const e=document.getElementById("vcStat"); if(e) e.textContent=t||""; };
 function speechRow(d){   // one speed for everything that speaks, plus auto-read (the voice coach does its own reading, so auto-read hides while 🎤 is on)
-  return `<div class="row" style="justify-content:center;margin-top:12px;align-items:center">${lsel("spRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}${d.lang?`<span id="spVoiceBox" style="margin-left:8px"></span>`:""}${d.lang?`<button class="btn ghost small" id="spAuto" style="flex:0 0 auto;margin-left:8px;display:${vcScreen()?"none":""}">🔈 Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}</div>${d.lang?`<div class="lstat" id="spVoiceNote" style="font-size:.85rem;padding:0 6px"></div>`:""}`;
+  return `<div class="row" style="justify-content:center;margin-top:12px;align-items:center">${lsel("spRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}${d.lang?`<span id="spVoiceBox" style="margin-left:8px"></span>`:""}${d.lang?`<button class="btn ghost small" id="spAuto" style="flex:0 0 auto;margin-left:8px;display:${vcScreen()?"none":""}">🔈 Auto-read: ${autoReadOn(d)?"on":"off"}</button>`:""}</div>${d.lang?`<div class="lstat" id="spVoiceNote" style="font-size:.85rem;padding:0 6px"></div>`:""}`;
 }
 const voiceNote=lang=>{   // always-visible: which voice is really being used, and whether it can change speed
   const v=voiceFor(lang), pre=(lang||"").slice(0,2);
@@ -1626,13 +1625,13 @@ function speechBind(){
     };
     fill(); speechSynthesis.onvoiceschanged=fill;
   }
-  const a=document.getElementById("spAuto"); if(a) a.onclick=()=>{ state.settings.speak=!state.settings.speak; save(); a.textContent=`🔈 Auto-read: ${state.settings.speak?"on":"off"}`; toast(state.settings.speak?"🔈 Cards will be read aloud":"Cards stay silent (tap 🔊 to hear one)"); };
+  const a=document.getElementById("spAuto"); if(a) a.onclick=()=>{ const d=deckById(scr.deckId); P(d).autoRead=!autoReadOn(d); save(); a.textContent=`🔈 Auto-read: ${autoReadOn(d)?"on":"off"}`; toast(autoReadOn(d)?"🔈 This deck's cards will be read aloud":"This deck stays silent (tap 🔊 to hear a card)"); };
 }
-function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}"><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button><button class="btn ghost small" id="vcRead" style="flex:0 0 auto;margin-left:8px">${readBackOn(deckById(scr.deckId))?"🔈 Read it back":"🔔 Just ding"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
+function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}"><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button><button class="btn ghost small" id="vcRead" style="flex:0 0 auto;margin-left:8px">${readBackOn(deckById(scr.deckId))?"🔈 Read aloud":"🔔 Just ding"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
 function vcBind(){
   const b=document.getElementById("vcBtn"); if(!b) return;
   const vm=document.getElementById("vcMatch"); vm.onclick=()=>{ state.settings.voiceMatch=!voiceMatchOn(); save(); vm.textContent=`🎯 Match answers: ${voiceMatchOn()?"on":"off"}`; toast(voiceMatchOn()?"🎯 Say the answer and it marks you right":"Matching off: flip, then say yes or no"); };
-  const vr=document.getElementById("vcRead"); vr.onclick=()=>{ const d=deckById(scr.deckId); P(d).vcReadBack=!readBackOn(d); save(); vr.textContent=readBackOn(d)?"🔈 Read it back":"🔔 Just ding"; toast(readBackOn(d)?"🔈 A correct answer is read back":"🔔 A correct answer just dings and moves on"); };
+  const vr=document.getElementById("vcRead"); vr.onclick=()=>{ const d=deckById(scr.deckId); P(d).vcReadBack=!readBackOn(d); save(); vr.textContent=readBackOn(d)?"🔈 Read aloud":"🔔 Just ding"; toast(readBackOn(d)?"🔈 Cards and answers are read aloud":"🔔 Quiet: nothing is read, only dings and buzzes"); };
   b.onclick=async()=>{
     if(scr.busy) return;
     const on=!state.settings.voice;
@@ -1649,7 +1648,7 @@ async function vcStart(){   // called after every Practice / Run card is drawn
   if(scr.vcAnnounce){ const m=scr.vcAnnounce; scr.vcAnnounce=null; vcStat("🔥 "+m); vcWin(); await vcSay(m,"en-US"); if(!live()) return; }
   const fail=r=>{ if(typeof r==="string"&&r.startsWith("error")){ state.settings.voice=false; save(); const b=document.getElementById("vcBtn"); if(b) b.textContent="🎤 Voice: off"; vcStat(""); toast("🎤 Can't use the microphone. Voice turned off"); return true; } return false; };
   if(!scr.flipped){
-    const f=listenSide(d,c,"front"); vc.phase="speak"; vcStat("🔈 Listen…"); await vcSay(f.t,f.l); if(!live()) return;
+    if(readBackOn(d)){ const f=listenSide(d,c,"front"); vc.phase="speak"; vcStat("🔈 Listen…"); await vcSay(f.t,f.l); if(!live()) return; }
     const lang=listenSide(d,c,"back").l, forms=voiceMatchOn()?answerForms(c,lang):[];
     const ja=isJa(lang), recLang=ja?lang:(forms.length?lang:"en-US");   // Japanese answer: listen in Japanese for the answer and for the commands
     const prompt=ja?(forms.length?"🤔 Say the answer, or say こたえ / はい to flip":"🤔 Say こたえ when you're ready (or tap the card)"):forms.length?"🤔 Say the answer (or “answer” to flip)":"🤔 Say “answer” when you're ready (or tap the card)";
@@ -1663,7 +1662,8 @@ async function vcStart(){   // called after every Practice / Run card is drawn
       vc.phase=null; vcStat("✅ That's it!"); scr.name==="practice"?practiceAnswer(true):streakAnswer(true); return;
     }
   }
-  const b=listenSide(d,c,"back"); vc.phase="speak"; vcStat("🔈 Answer…"); await vcSay(b.t,b.l); if(!live()) return;
+  const b=listenSide(d,c,"back");
+  if(readBackOn(d)){ vc.phase="speak"; vcStat("🔈 Answer…"); await vcSay(b.t,b.l); if(!live()) return; }
   const al=isJa(b.l)?"ja-JP":"en-US";   // a Japanese answer was just read: say はい / いいえ. Otherwise yes / no
   vc.phase="answer"; vcStat(isJa(al)?"🎤 Did you get it? Say はい (yes) or いいえ (no)":"🎤 Did you get it? Say yes or no");
   // you can also just say the answer after hearing it: it notices the match, but it still counts as missed because you flipped first.
@@ -2003,14 +2003,12 @@ function settingsModal(){
     <label>⭐ Mastered after this many right in a row</label><input type="number" id="sMast" min="1" max="10" value="${s.mastery}">
     <label>🔥 Run: last N cards in a row to clear</label><input type="number" id="sStreak" min="1" max="20" value="${s.streakN}">
     <div class="small">Also how far a miss rewinds you. Your best streak is saved separately.</div>
-    <label><input type="checkbox" id="sSpeak" ${s.speak?"checked":""}> 🗣️ Read language and vocabulary decks aloud automatically</label>
     <label><input type="checkbox" id="sFx" ${s.fx!==false?"checked":""}> 🎪 Silly success animations</label>
     <label><input type="checkbox" id="sSound" ${s.sound?"checked":""}> 🔊 Sound effects</label>
     <div class="row" style="margin-top:16px"><button class="btn ghost small" id="mSave">💾 Save &amp; load</button></div>
     <div class="row" style="margin-top:14px"><button class="btn green" id="mClose">Done</button></div>`);
   const num=(el,key)=>el.onchange=()=>{ s[key]=Math.max(1,Math.min(+el.max||10,parseInt(el.value)||s[key])); el.value=s[key]; save(); };
   num(o.querySelector("#sBatch"),"batch"); num(o.querySelector("#sStreak"),"streakN"); num(o.querySelector("#sMast"),"mastery");
-  o.querySelector("#sSpeak").onchange=e=>{ s.speak=e.target.checked; save(); };
   o.querySelector("#sFx").onchange=e=>{ s.fx=e.target.checked; save(); if(s.fx) yay(3); };
   o.querySelector("#sSound").onchange=e=>{ s.sound=e.target.checked; save(); sfx("good"); };
   o.querySelector("#mClose").onclick=()=>{ o.remove(); render(); };
