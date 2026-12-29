@@ -1080,6 +1080,480 @@ const MEASURES = `🧭 Which system uses cups?|🇺🇸 US customary
 🔥 Water freezes at ? °F / °C|32°F / 0°C
 🔥 Fully cooked chicken is ? °F / °C|165°F / 74°C`.split("\n").map(l=>{const [q,a]=l.split("|");return [q,a.replace(/ ~ /g,"\n")]});
 
+const IT = `👋 Hello / Goodbye (informal)|Ciao
+🌅 Good morning / good day|Buongiorno
+🌆 Good evening|Buonasera
+🌙 Good night|Buonanotte
+👋 Goodbye (formal)|Arrivederci
+🤗 See you soon|A presto
+🤗 See you later|A più tardi|Also: A dopo.
+🙏 Please|Per favore / Per piacere
+💛 Thank you very much|Grazie mille
+😊 You're welcome|Prego
+🙇 Excuse me (formal)|Mi scusi|Informal: scusa.
+😢 I'm sorry|Mi dispiace
+🤔 How are you? (informal)|Come stai?
+🤔 How are you? (formal)|Come sta?
+😀 I'm well, thanks, and you?|Sto bene, grazie, e tu?
+🏷️ What's your name? (informal)|Come ti chiami?
+🏷️ My name is…|Mi chiamo…
+🤝 Nice to meet you|Piacere
+❓ I don't understand|Non capisco
+❓ Could you repeat that, please?|Può ripetere, per favore?
+🗣️ Do you speak English?|Parla inglese?
+🗣️ I speak a little Italian|Parlo un po' d'italiano
+🚻 Where is the bathroom?|Dov'è il bagno?
+💶 How much does it cost?|Quanto costa?
+🆘 Help!|Aiuto!
+🎉 Cheers!|Salute! / Cin cin!
+🍀 Good luck! (idiom)|In bocca al lupo!|Literally "into the wolf's mouth". The reply is "Crepi!"
+🎂 Happy birthday!|Buon compleanno!
+🎄 Merry Christmas|Buon Natale
+🍽️ Enjoy your meal!|Buon appetito!
+✈️ Have a good trip!|Buon viaggio!
+✅ Of course|Certo
+🤷 I don't know|Non lo so
+😮 How lovely!|Che bello!
+😢 What a shame!|Che peccato!
+💪 Come on!|Dai!
+🙏 If only! / I wish!|Magari!
+📞 Hello? (answering the phone)|Pronto?
+🙌 Don't mention it! (informal)|Figurati!
+🤷 So-so / in short|Insomma
+🔢 Eleven|undici
+🔢 Fourteen|quattordici
+🔢 Sixteen|sedici
+🔢 Seventeen|diciassette
+🔢 Eighteen|diciotto
+🔢 Nineteen|diciannove
+🔢 Forty|quaranta
+🔢 Seventy|settanta
+🔢 Ninety|novanta
+🔢 One thousand|mille|Two thousand is duemila (mille becomes mila).
+📅 Monday|lunedì
+📅 Tuesday|martedì
+📅 Wednesday|mercoledì
+📅 Thursday|giovedì
+📅 Friday|venerdì
+📅 Saturday|sabato
+📅 Sunday|domenica
+🗓️ January|gennaio
+🗓️ February|febbraio
+🗓️ March|marzo
+🗓️ April|aprile
+🗓️ May|maggio
+🗓️ June|giugno
+🗓️ July|luglio
+🗓️ August|agosto
+🗓️ September|settembre
+🗓️ October|ottobre
+🗓️ November|novembre
+🗓️ December|dicembre
+🌸 Spring|la primavera
+☀️ Summer|l'estate|Feminine: l'estate è calda.
+🍂 Autumn|l'autunno
+❄️ Winter|l'inverno
+👩 Mother|la madre|Informal: la mamma.
+👨 Father|il padre|Informal: il papà.
+👦 Brother|il fratello
+👧 Sister|la sorella
+👴 Grandfather|il nonno
+👵 Grandmother|la nonna
+👨 Uncle|lo zio
+👩 Aunt|la zia
+🧑 Cousin|il cugino|Feminine: la cugina.
+👶 Grandchild / nephew|il nipote|Also nephew or niece, depending on context. Feminine: la nipote.
+👨 Son|il figlio
+👩 Daughter|la figlia
+💍 Husband|il marito
+💍 Wife|la moglie
+🧑 Friend|l'amico|Feminine: l'amica.
+🧒 Boy|il ragazzo
+🧒 Girl|la ragazza
+👪 Parents (not "parenti")|i genitori
+👪 Relatives|i parenti
+🍞 Bread|il pane
+💧 Water|l'acqua
+🍷 Wine|il vino
+🍺 Beer|la birra
+☕ Coffee|il caffè
+🥛 Milk|il latte
+🧀 Cheese|il formaggio
+🥓 Ham|il prosciutto
+🍝 Pasta|la pasta
+🍚 Rice|il riso
+🥩 Meat|la carne
+🍗 Chicken|il pollo
+🐟 Fish|il pesce
+🥦 Vegetables|le verdure
+🍓 Fruit|la frutta
+🍎 Apple|la mela
+🍊 Orange|l'arancia
+🍓 Strawberry|la fragola
+🍑 Peach|la pesca
+🍇 Grapes|l'uva
+🥔 Potato|la patata
+🍅 Tomato|il pomodoro
+🧅 Onion|la cipolla
+🧄 Garlic|l'aglio
+🍄 Mushroom|il fungo
+🥗 Salad|l'insalata
+🍲 Soup|la zuppa|Also: la minestra.
+🍰 Dessert|il dolce
+🍦 Ice cream|il gelato
+🧂 Salt|il sale
+🌶️ Pepper|il pepe
+🫒 Oil|l'olio
+🥚 Egg|l'uovo|Feminine plural: le uova.
+🍳 Breakfast|la colazione
+🥪 Lunch|il pranzo
+🍽️ Dinner|la cena
+🧾 The check / bill|il conto
+📋 The menu|il menù
+🧑‍🍳 Waiter|il cameriere
+🍴 Fork|la forchetta
+🔪 Knife|il coltello
+🥄 Spoon|il cucchiaio
+🍽️ Plate|il piatto
+🥂 Glass|il bicchiere
+🍽️ A table for two, please|Un tavolo per due, per favore
+🍝 I would like…|Vorrei…
+🥬 I'm vegetarian (m.)|Sono vegetariano|Feminine: vegetariana.
+🚉 Train station|la stazione
+🛫 Airport|l'aeroporto
+🚌 Bus|l'autobus
+🎫 Ticket|il biglietto
+🚆 Train|il treno
+✈️ Airplane|l'aereo
+🚗 Car|la macchina|Also: l'auto.
+🛣️ Street / road|la strada
+🏛️ Square|la piazza
+⛪ Church|la chiesa
+🏦 Bank|la banca
+💊 Pharmacy|la farmacia
+🏥 Hospital|l'ospedale
+📮 Post office|l'ufficio postale
+🏨 Hotel|l'albergo|Also: l'hotel.
+🛏️ Room|la camera
+🔑 Key|la chiave
+🛂 Passport|il passaporto
+🧳 Suitcase|la valigia
+🗺️ Map (of a city)|la cartina
+⬅️ To the left|a sinistra
+➡️ To the right|a destra
+⬆️ Straight ahead|sempre dritto
+📍 Near|vicino
+📍 Far|lontano
+❓ Where is…?|Dov'è…?
+😕 I'm lost (m.)|Mi sono perso|Feminine: mi sono persa.
+🚆 What time does the train leave?|A che ora parte il treno?
+📚 Bookstore (not "library")|la libreria
+📚 Library|la biblioteca
+🏭 Factory|la fabbrica
+🚜 Farm|la fattoria
+🏠 House|la casa
+🍳 Kitchen|la cucina
+🛏️ Bedroom|la camera da letto
+🛁 Bathroom|il bagno
+🪟 Window|la finestra
+🚪 Door|la porta
+🪑 Chair|la sedia
+🛏️ Bed|il letto
+📖 Book|il libro
+🖊️ Pen|la penna
+🧠 Head|la testa
+✋ Hand|la mano|Feminine despite the -o. Plural: le mani.
+👁️ Eye|l'occhio
+💪 Arm|il braccio|Irregular plural: le braccia.
+❤️ Heart|il cuore
+🦵 Leg|la gamba
+🦶 Foot|il piede
+👄 Mouth|la bocca
+💇 Hair|i capelli
+🦷 Tooth|il dente
+👔 Shirt|la camicia
+👖 Pants|i pantaloni
+👗 Skirt|la gonna
+👗 Dress|il vestito
+👟 Shoes|le scarpe
+🧥 Coat|il cappotto
+🧢 Hat|il cappello
+🧶 Sweater|il maglione
+☀️ It's sunny|C'è il sole
+🌧️ It's raining|Piove
+🥶 It's cold (weather)|Fa freddo
+🥵 It's hot (weather)|Fa caldo
+💨 It's windy|Tira vento
+❄️ It's snowing|Nevica
+☁️ It's cloudy|È nuvoloso
+🌊 Sea|il mare
+⛰️ Mountain|la montagna
+🏞️ Lake|il lago
+🌙 Moon|la luna
+🌳 Tree|l'albero
+🌸 Flower|il fiore
+🌌 Sky|il cielo
+📆 Today|oggi
+📆 Tomorrow|domani
+📆 Yesterday|ieri
+⏰ Now|adesso|Also: ora.
+⏳ Later|più tardi
+♾️ Always|sempre
+🚫 Never|mai|With a verb: non… mai (non vado mai).
+🔁 Often|spesso
+🔁 Sometimes|a volte|Also: qualche volta.
+🗓️ Week|la settimana
+🗓️ Month|il mese
+🗓️ Year|l'anno
+🕒 What time is it?|Che ore sono?
+🕒 It's three o'clock|Sono le tre
+🌞 Noon|mezzogiorno
+🌛 Midnight|mezzanotte
+🌅 Morning|la mattina
+🌇 Afternoon|il pomeriggio
+🌆 Evening|la sera
+🔤 To be|essere
+🔤 To have|avere
+🔤 To go|andare
+🔤 To come|venire
+🔤 To do / to make|fare
+🔤 To say / to tell|dire
+🔤 To give|dare
+🔤 To stay / to feel (well)|stare
+🔤 To want|volere
+🔤 To be able to|potere
+🔤 To have to / must|dovere
+🔤 To know (a fact)|sapere
+🔤 To know (a person or place)|conoscere
+🔤 To see|vedere
+🔤 To eat|mangiare
+🔤 To drink|bere
+🔤 To sleep|dormire
+🔤 To speak|parlare
+🔤 To understand|capire
+🔤 To leave / to depart|partire
+🔤 To arrive|arrivare
+🔤 To open|aprire
+🔤 To close|chiudere
+🔤 To buy|comprare
+🔤 To sell|vendere
+🔤 To read|leggere
+🔤 To write|scrivere
+🔤 To live (reside)|abitare
+🔤 To work|lavorare
+🔤 To study|studiare
+🔤 To wait for|aspettare|Also: attendere.
+🔤 To look for|cercare
+🔤 To find|trovare
+🔤 To take / to catch|prendere
+🔤 To put|mettere
+🔤 To begin|cominciare|Also: iniziare.
+🔤 To finish|finire
+🔤 To return / to go back|tornare
+🔤 To remember|ricordare
+🔤 To forget|dimenticare
+🔤 To think|pensare
+🔤 To believe|credere
+🔤 To hope|sperare
+🔤 To ask (a question)|domandare
+🔤 To answer|rispondere
+🔤 To help|aiutare
+🔤 To go out|uscire
+🔤 To lose|perdere
+🔤 To choose|scegliere
+🔤 To stay / to remain|rimanere
+🔤 To attend (a class)|frequentare
+🧩 Present of essere: we are|siamo
+🧩 Present of essere: you (plural) are|siete
+🧩 Present of essere: they are|sono
+🧩 Present of avere: I have|ho
+🧩 Present of avere: he has|ha
+🧩 Present of avere: they have|hanno
+🧩 Present of andare: I go|vado
+🧩 Present of andare: they go|vanno
+🧩 Present of fare: I do|faccio
+🧩 Present of fare: they do|fanno
+🧩 Present of volere: I want|voglio
+🧩 Present of volere: they want|vogliono
+🧩 Present of potere: I can|posso
+🧩 Present of potere: we can|possiamo
+🧩 Present of dovere: I must|devo
+🧩 Present of dovere: we must|dobbiamo
+🧩 Present of venire: I come|vengo
+🧩 Present of venire: they come|vengono
+🧩 Present of dire: I say|dico
+🧩 Present of dire: you (plural) say|dite
+🧩 Present of uscire: I go out|esco
+🧩 Present of uscire: they go out|escono
+🧩 Present of dare: I give|do
+🧩 Present of stare: I stay|sto
+🧩 Present of bere: I drink|bevo
+🧩 Present of sapere: I know|so
+🧩 Present of sapere: they know|sanno
+📜 Past participle of fare|fatto
+📜 Past participle of dire|detto
+📜 Past participle of vedere|visto
+📜 Past participle of prendere|preso
+📜 Past participle of mettere|messo
+📜 Past participle of scrivere|scritto
+📜 Past participle of leggere|letto
+📜 Past participle of aprire|aperto
+📜 Past participle of essere|stato
+📜 Past participle of venire|venuto
+📜 Past participle of vivere|vissuto
+📜 Past participle of chiedere|chiesto
+📜 Past participle of rispondere|risposto
+📜 Past participle of scegliere|scelto
+📜 Past participle of chiudere|chiuso
+📜 Past participle of bere|bevuto
+📜 Past participle of rimanere|rimasto
+📜 Past participle of nascere|nato
+📜 Past participle of morire|morto
+⏪ Imperfect: I was|ero
+⏪ Imperfect: I had|avevo
+⏪ Imperfect: I used to do|facevo
+⏪ Imperfect: I used to go|andavo
+⏩ Future: I will be|sarò
+⏩ Future: I will have|avrò
+⏩ Future: I will go|andrò
+⏩ Future: I will do|farò
+⏩ Future: I will come|verrò
+⏩ Future: I will see|vedrò
+💭 Conditional: I would like|vorrei
+💭 Conditional: I could|potrei
+💭 Conditional: I should|dovrei
+💭 Conditional: I would be|sarei
+💭 Conditional: I would go|andrei
+🎭 Subjunctive: that I be|che io sia
+🎭 Subjunctive: that I have|che io abbia
+🎭 Subjunctive: that I go|che io vada
+🎭 Subjunctive: that I do|che io faccia
+🎭 Subjunctive: that I can|che io possa
+🎭 Subjunctive: that I want|che io voglia
+🎭 Subjunctive: that I say|che io dica
+🎭 Subjunctive: that I know|che io sappia
+🎭 I think that… (+ subjunctive)|Penso che…
+🎭 I hope that… (+ subjunctive)|Spero che…
+🎭 It's necessary that…|Bisogna che…
+🎭 Although (+ subjunctive)|benché|Also: sebbene.
+🎭 So that (+ subjunctive)|affinché
+🎭 Before (+ subjunctive)|prima che
+🎭 Unless (+ subjunctive)|a meno che non
+🎭 Provided that|purché
+📣 Come! (informal command)|Vieni!
+📣 Wait! (informal command)|Aspetta!
+📣 Listen! (informal command)|Ascolta!
+📣 Look! (informal command)|Guarda!
+📣 Tell me! (informal command)|Dimmi!
+📣 Come in / sit down (formal)|Si accomodi
+🔗 And|e
+🔗 But|ma
+🔗 Or|o
+🔗 Because|perché
+🔗 When|quando
+🔗 With|con
+🔗 Without|senza
+🔗 Between / among|tra|Also: fra.
+🔗 Before (time)|prima
+🔗 After|dopo
+🔗 Also|anche
+🔗 Still / yet|ancora
+🔗 Already|già
+🔗 Very|molto
+🔗 Too much|troppo
+🔗 Enough|abbastanza
+🔗 Only|solo
+🔗 Maybe|forse
+🔗 However|però|Also: tuttavia.
+🔗 Therefore|quindi|Also: perciò.
+🔗 So / well then|allora
+🔗 For example|per esempio
+🔗 That is / I mean|cioè
+🔗 There (pronoun) / us|ci
+🔗 Of it / of them / some|ne
+✂️ Of the (masculine singular)|del
+✂️ To the (masculine singular)|al
+✂️ In the (masculine singular)|nel
+✂️ From the (masculine singular)|dal
+✂️ On the (masculine singular)|sul
+✂️ To the (feminine plural)|alle
+✂️ In the (feminine singular)|nella
+🎨 Red|rosso
+🎨 Blue|blu
+🎨 Light blue|azzurro
+🎨 Green|verde
+🎨 Yellow|giallo
+🎨 Black|nero
+🎨 White|bianco
+🎨 Gray|grigio
+🎨 Brown|marrone
+🎨 Pink|rosa|Invariable: it never changes for gender or number.
+🎨 Purple|viola|Invariable, like rosa.
+📏 Big|grande
+📏 Small|piccolo
+✨ Beautiful|bello
+🤢 Ugly|brutto
+👍 Good|buono
+👎 Bad|cattivo
+🆕 New|nuovo
+🕰️ Old|vecchio
+🧒 Young|giovane
+📏 Tall|alto
+📏 Short|basso
+🏃 Fast|veloce
+🐢 Slow|lento
+😊 Happy|contento|Also: felice.
+😢 Sad|triste
+😴 Tired|stanco
+💰 Expensive|caro
+💸 Cheap|economico
+👌 Easy|facile
+😖 Difficult|difficile
+✔️ True|vero
+🈚 Free (no charge)|gratis
+🕊️ Free (at liberty)|libero
+🫙 Full|pieno
+🫗 Empty|vuoto
+🧼 Clean|pulito
+🧦 Dirty|sporco
+🤑 Rich|ricco
+🪙 Poor|povero
+😋 I'm hungry|Ho fame|Italian uses avere (to have): I have hunger.
+🥤 I'm thirsty|Ho sete
+🥶 I'm cold|Ho freddo
+🥵 I'm hot|Ho caldo
+😴 I'm sleepy|Ho sonno
+😨 I'm afraid|Ho paura
+🎂 I'm twenty years old|Ho vent'anni
+👍 You're right|Hai ragione
+👎 You're wrong|Hai torto
+👍 I agree|Sono d'accordo
+👎 I disagree|Non sono d'accordo
+⏰ I'm late|Sono in ritardo
+⏰ It's late|È tardi
+💕 I like it (it pleases me)|Mi piace
+💕 I like them (they please me)|Mi piacciono
+💔 I miss you|Mi manchi|Literally: you are missing to me.
+🤩 I can't wait to…|Non vedo l'ora di…
+🚶 To take a walk|fare una passeggiata
+🛒 To go grocery shopping|fare la spesa
+🍳 To have breakfast|fare colazione
+😍 To feel like (doing something)|avere voglia di…
+🤝 See you! (we'll see each other)|Ci vediamo!
+💬 What do you think?|Che ne dici?
+💬 What are you up to?|Che fai di bello?
+💬 All good?|Tutto bene?
+🤷 Beats me! (shrug)|Boh!
+😤 Darn!|Mannaggia!
+🙌 Of course not! / Don't even mention it!|Ci mancherebbe!
+⚠️ Actually / in reality|in realtà|"Attualmente" means currently, not actually.
+⚠️ Currently|attualmente
+⚠️ Possibly (not "eventually")|eventualmente
+⚠️ Sensitive (not "sensible")|sensibile|"Sensible" in the sense of reasonable is ragionevole.
+⚠️ Nice / likeable (not "sympathetic")|simpatico|Sympathetic is comprensivo.
+⚠️ Soft (not "morbid")|morbido
+⚠️ Camera (for photos)|la macchina fotografica`.split("\n").map(l=>l.split("|"));
+
 const BUILTIN = [
   {id:"planets", name:"Planets from the Sun", emoji:"🪐", ordered:true, builtin:true,
    items:["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]},
@@ -1090,6 +1564,8 @@ const BUILTIN = [
    note:"Greetings, colors, numbers 1–10, animals and family. Tap 🔊 to hear it. Nouns include el / la (the)."},
   {id:"es4", name:"Spanish: 4th Grade", emoji:"🌮", ordered:false, lang:"es-MX", cards:ES4, builtin:true,
    note:"Days, months, weather, numbers to 100, school things, food, clothes, feelings and handy phrases. Tap 🔊 to hear it."},
+  {id:"italian", name:"Italian", emoji:"🇮🇹", ordered:false, pool:true, defaultIn:true, lang:"it-IT", cards:IT, builtin:true,
+   note:"473 cards for someone past the basics: everyday phrases, food, travel, family, the body, time, then verbs (key present forms, irregular past participles, imperfect, future, conditional, the subjunctive and its triggers), connecting words, idioms and a few false friends. Nouns include il / la. Cards come in a shuffled order. Tap 🧺 Pick cards to scroll the list and 📚 shelve anything you already know cold. Tap ⇄ to go Italian → English."},
   {id:"vocab-adv", name:"Vocabulary Picker", emoji:"🧠", ordered:false, pool:true, defaultIn:true, lang:"en-US", sayWord:true, rare:VOCAB_RARE, cards:VOCAB, builtin:true,
    note:"544 words: useful ones a step above everyday, plus ✨ obscure but delightful ones. Each word has a simple respelling (capitals mark the stressed syllable) and a 🔊 button to hear it. Everything starts in your deck. Tap 🧺 Pick cards to scroll the list and 📚 shelve the words you don't want, or filter to just the obscure ones."},
   {id:"measures", name:"Kitchen Measures", emoji:"🥣", ordered:false, cards:MEASURES, builtin:true,
