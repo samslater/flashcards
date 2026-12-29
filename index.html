@@ -1274,14 +1274,17 @@ function txt(s,big=true){
 }
 const pronHTML = p => `<div class="pron">🗣️ ${esc(p)}</div>`;
 const sayBtn = (t,l) => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="${esc(t)}" data-l="${esc(l||"")}">🔊</span>`;
-let curSay=null, warnedVoice=false;
+let curSay=null, warnedVoice=false, warnedRate=false;
 function speak(t,lang="ja-JP",rate=listenRate()){
   if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return null; }
   t=t.replace(/[0-9#*]\uFE0F?\u20E3/g,"").replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu,"").replace(/\s+/g," ").trim();   // don't read emojis aloud
   if(!t) return null;
   const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=rate;
   const norm=x=>(x||"").replace("_","-").toLowerCase(), want=norm(lang), pre=want.slice(0,2), voices=syn.getVoices();
-  const v=voices.find(v=>norm(v.lang)===want)||voices.find(v=>norm(v.lang).startsWith(pre));
+  // prefer voices installed on the device: online ones (like Chrome's "Google 日本語") ignore the speed setting
+  const pickV=f=>voices.find(v=>f(v)&&v.localService)||voices.find(f);
+  const v=pickV(v=>norm(v.lang)===want)||pickV(v=>norm(v.lang).startsWith(pre));
+  if(v&&!v.localService&&Math.abs(rate-.85)>.01&&!warnedRate){ warnedRate=true; toast("This voice can't change speed on this device"); }
   if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No voice for this language on this device"); }
   syn.cancel(); syn.speak(u); return u;
 }
