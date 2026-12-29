@@ -1181,7 +1181,7 @@ function shelveCard(d,i){ setPick(d,cardKey(d,i),"out"); return checkProgress(d)
 function restoreCard(d,i){ setPick(d,cardKey(d,i),"in"); }
 
 const readFront = d => { const v=P(d).readFront; return v===undefined ? !!d.readFrontDefault : v; };
-function cardsOf(d){ const L=cardsOf0(d); L.forEach(c=>c.lvl=levelOf(d,c.i)); return L; }
+function cardsOf(d){ const L=cardsOf0(d); L.forEach(c=>{ c.lvl=levelOf(d,c.i); c.fs=listenSide(d,c,"front"); c.bs=listenSide(d,c,"back"); }); return L; }   // fs / bs: what each side says aloud, for its 🔊 icon
 function cardsOf0(d){
   if(d.ordered) return d.items.map((it,i)=>({i, q:i?d.items[i-1]:"🏁 START", a:it, label:"What comes next?",
     seq:[...(i<3?["🏁 START"]:[]), ...d.items.slice(Math.max(0,i-3),i)]}));
@@ -1298,8 +1298,8 @@ const lvlBadge = c => c.lvl ? `<div class="lvl ${c.lvl.cls}" title="${esc(c.lvl.
 function cardHTML(c, anim="cardIn", flipped=false){
   curSay=c;
   return `<div class="card3d ${anim}"><div class="card ${flipped?"flipped":""}" id="card">
-    <div class="face">${lvlBadge(c)}${c.say2?sayBtn(c.say2,c.lang2):c.say&&c.sayOn==="front"?sayBtn(c.say,c.lang):""}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}${c.pron&&c.pronOn==="front"?pronHTML(c.pron):""}<div class="tap">tap to flip 👆</div></div>
-    <div class="face back">${lvlBadge(c)}${c.say&&c.sayOn==="back"?sayBtn(c.say,c.lang):""}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.pron&&c.pronOn==="back"?pronHTML(c.pron):""}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
+    <div class="face">${lvlBadge(c)}${sayBtn(c.fs.t,c.fs.l)}<div class="lbl">${esc(c.label)}</div>${c.seq?seqHTML(c.seq):txt(c.q)}${c.pron&&c.pronOn==="front"?pronHTML(c.pron):""}<div class="tap">tap to flip 👆</div></div>
+    <div class="face back">${lvlBadge(c)}${sayBtn(c.bs.t,c.bs.l)}<div class="lbl">Answer ✨</div>${txt(c.a)}${c.pron&&c.pronOn==="back"?pronHTML(c.pron):""}${c.gloss?`<div class="gloss">🔍 ${esc(c.gloss)}</div>`:""}</div></div></div>`;
 }
 function seqHTML(seq){
   return `<div class="seq">${seq.map((x,k)=>`<div class="seqi ${k===seq.length-1?"last":""}">${esc(x)}</div><div class="arr">↓</div>`).join("")}<div class="blank">❓</div></div>`;
