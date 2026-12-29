@@ -1228,7 +1228,7 @@ const MODE_INFO = {
   practice: {emoji:"🎯", name:"Practice", short:()=>`Cards come up in random order. Get one right ${state.settings.mastery} times in a row to master it.`,
     long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
       <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
-      <ul><li><b>🎤 Voice</b> (Chrome works best) makes it hands-free: it reads the front aloud, you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
+      <ul><li><b>🎤 Voice</b> (Chrome works best) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
   picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
     long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
       <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
@@ -1239,7 +1239,7 @@ const MODE_INFO = {
   streak: {emoji:"🔥", name:"Run", short:()=>`Go through the chain in order. Get the last ${state.settings.streakN} right in a row to clear it and unlock more. You choose whether a miss rewinds you.`,
     long:()=>`<p>For <b>ordered decks</b>: say the order itself, like the states or presidents in a row.</p>
       <ol><li>Each card shows the last 3 items and a blank. Fill it in out loud, flip, then mark it.</li><li>Get the <b>last ${state.settings.streakN} cards in a row</b> right to clear the run and unlock more cards.</li></ol>
-      <ul><li><b>🎤 Voice</b> (Chrome works best) makes it hands-free: it reads the front aloud, you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li><b>↩️ Rewind on a miss</b> is a switch on the screen. <b>Off</b> (the default): a miss just moves you to the next card, so you can go the whole way through, then practice what you missed. <b>On</b>: a miss rewinds you ${state.settings.streakN} cards before the one you missed, and the run starts a few cards before your last ${state.settings.streakN} instead of at the beginning. Your choice is remembered for each deck.</li><li>Use <b>⏮ Start</b> or <b>⏪ Back 5</b> to review earlier cards, or <b>📍 Jump to…</b> to start from any card you like. Jumping back keeps your streak, but <b>skipping ahead resets it to 0</b>. While your streak is intact, <b>⏩ Forward</b> jumps you back to the furthest card you'd reached.</li><li>Your <b>🏅 best streak</b> is saved for each deck. Go longer than ${state.settings.streakN} to set records!</li><li>Every answer counts toward each card's mastery, same as Practice. Cards you haven't mastered stay in your 📝 to-review list.</li><li>Clearing it is the second step to unlock the next cards (the first is mastering them in Practice 🎯).</li><li>You can change the number in ⚙️ Settings.</li></ul>`}
+      <ul><li><b>🎤 Voice</b> (Chrome works best) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li><b>↩️ Rewind on a miss</b> is a switch on the screen. <b>Off</b> (the default): a miss just moves you to the next card, so you can go the whole way through, then practice what you missed. <b>On</b>: a miss rewinds you ${state.settings.streakN} cards before the one you missed, and the run starts a few cards before your last ${state.settings.streakN} instead of at the beginning. Your choice is remembered for each deck.</li><li>Use <b>⏮ Start</b> or <b>⏪ Back 5</b> to review earlier cards, or <b>📍 Jump to…</b> to start from any card you like. Jumping back keeps your streak, but <b>skipping ahead resets it to 0</b>. While your streak is intact, <b>⏩ Forward</b> jumps you back to the furthest card you'd reached.</li><li>Your <b>🏅 best streak</b> is saved for each deck. Go longer than ${state.settings.streakN} to set records!</li><li>Every answer counts toward each card's mastery, same as Practice. Cards you haven't mastered stay in your 📝 to-review list.</li><li>Clearing it is the second step to unlock the next cards (the first is mastering them in Practice 🎯).</li><li>You can change the number in ⚙️ Settings.</li></ul>`}
 };
 const KEYS = {
   picker:[],
@@ -1526,18 +1526,31 @@ const SAID_NO=/\b(no|nope|nah|not|wrong|incorrect|miss|missed|again|fail|failed|
 const SAID_READY=/\b(answer|ready|flip|show|reveal|done|next|okay|ok|go|got it|i know)\b/;
 const judgeSpeech=t=>{ t=t.toLowerCase(); return SAID_NO.test(t)?false:SAID_YES.test(t)?true:null; };
 const judgeReady=t=>(SAID_READY.test(t.toLowerCase())||judgeSpeech(t)!==null)?"flip":null;   // "yes" / "no" also flip, so you can answer the same way twice
+/* Matching what you said against the card's answer (short answers only) */
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const normSpeech=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"").replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean).map(w=>w in NUMW?String(NUMW[w]):w).join(" ");
+function editDist(a,b){ const m=a.length,n=b.length; let prev=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return prev[n]; }
+const closeWord=(a,b)=>a===b||(Math.min(a.length,b.length)>=5&&editDist(a,b)<=(Math.max(a.length,b.length)>=9?2:1));
+function answerForms(c,lang){   // the short ways the answer could be said; none for long answers, which nobody recites word for word
+  if(/^ja/i.test(lang||"")) return [];
+  const base=c.a.split("\n")[0].replace(/\([^)]*\)/g," ");
+  return base.split(/\s*(?:\/|\bor\b)\s*/i).map(normSpeech).filter(x=>x&&x.length<=40&&x.split(" ").length<=4);
+}
+const matchSpoken=(t,forms)=>{ const sp=normSpeech(t).split(" ").filter(Boolean); return forms.some(f=>f.split(" ").every(ft=>sp.some(w=>closeWord(w,ft)))); };
+const voiceMatchOn=()=>state.settings.voiceMatch!==false;
 const vc={tok:0,pending:null,phase:null};
 const voiceOn=()=>!!(SR&&state.settings.voice);
 const vcScreen=()=>voiceOn()&&(scr.name==="practice"||scr.name==="streak");
 function vcStop(){ vc.tok++; vc.phase=null; const f=vc.pending; vc.pending=null; f&&f(null); }
-function vcHear(judge){   // resolves with judge()'s value, "flip"/true/false from a button or key, "error:…", or null when cancelled
+function vcHear(judge,opts={}){   // resolves with judge()'s value, "flip"/true/false from a button or key, "error:…", or null when cancelled
   return new Promise(res=>{
     let done=false, rec=null;
     const fin=v=>{ if(done) return; done=true; if(vc.pending===fin) vc.pending=null; try{rec&&rec.abort();}catch(e){} res(v); };
     vc.pending=fin;
     try{
-      rec=new SR(); rec.lang="en-US"; rec.interimResults=true; rec.maxAlternatives=3; rec.continuous=false;
-      rec.onresult=e=>{ for(let r=e.resultIndex;r<e.results.length;r++) for(let a=0;a<e.results[r].length;a++){ const v=judge(e.results[r][a].transcript); if(v!==null) return fin(v); } };
+      rec=new SR(); rec.lang=opts.lang||"en-US"; rec.interimResults=true; rec.maxAlternatives=3; rec.continuous=false;
+      rec.onresult=e=>{ if(opts.heard){ const last=e.results[e.results.length-1]; opts.heard(last[0].transcript); }
+        for(let r=e.resultIndex;r<e.results.length;r++) for(let a=0;a<e.results[r].length;a++){ const v=judge(e.results[r][a].transcript); if(v!==null) return fin(v); } };
       rec.onerror=e=>{ if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)) fin("error:"+e.error); };
       rec.onend=()=>{ if(!done) try{rec.start();}catch(x){ fin("error"); } };   // Chrome stops after a quiet moment; keep listening until we get an answer
       rec.start();
@@ -1552,9 +1565,10 @@ function vcSay(text,lang){
   });
 }
 const vcStat=t=>{ const e=document.getElementById("vcStat"); if(e) e.textContent=t||""; };
-function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}">${lsel("vcRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}</span></div><div class="lstat" id="vcStat"></div>`:""; }
+function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}">${lsel("vcRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}<button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
 function vcBind(){
   const b=document.getElementById("vcBtn"); if(!b) return;
+  const vm=document.getElementById("vcMatch"); vm.onclick=()=>{ state.settings.voiceMatch=!voiceMatchOn(); save(); vm.textContent=`🎯 Match answers: ${voiceMatchOn()?"on":"off"}`; toast(voiceMatchOn()?"🎯 Say the answer and it marks you right":"Matching off: flip, then say yes or no"); };
   const rs=document.getElementById("vcRate"); rs.onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); if(vc.phase==="speak") vcStart(); };   // re-read the current line at the new speed
   b.onclick=async()=>{
     if(scr.busy) return;
@@ -1572,10 +1586,15 @@ async function vcStart(){   // called after every Practice / Run card is drawn
   const fail=r=>{ if(typeof r==="string"&&r.startsWith("error")){ state.settings.voice=false; save(); const b=document.getElementById("vcBtn"); if(b) b.textContent="🎤 Voice: off"; vcStat(""); toast("🎤 Can't use the microphone. Voice turned off"); return true; } return false; };
   if(!scr.flipped){
     const f=listenSide(d,c,"front"); vc.phase="speak"; vcStat("🔈 Listen…"); await vcSay(f.t,f.l); if(!live()) return;
-    vc.phase="think"; vcStat("🤔 Say “answer” when you're ready (or tap the card)");
-    const r=await vcHear(judgeReady); if(!live()||fail(r)) return;
+    const lang=listenSide(d,c,"back").l, forms=voiceMatchOn()?answerForms(c,lang):[];
+    const prompt=forms.length?"🤔 Say the answer (or “answer” to flip)":"🤔 Say “answer” when you're ready (or tap the card)";
+    vc.phase="think"; vcStat(prompt);
+    const r=await vcHear(t=>forms.length&&matchSpoken(t,forms)?"match":judgeReady(t),{lang:forms.length?lang:"en-US",heard:t=>vcStat(`${prompt} · 👂 “${t}”`)}); if(!live()||fail(r)) return;
     const el=$("#card"); if(!el) return;
     el.classList.add("flipped"); scr.flipped=true; sfx("flip"); flipHook&&flipHook(true);
+    if(r==="match"){   // you said it: mark it right and move on without reading the answer
+      vc.phase=null; vcStat("✅ That's it!"); scr.name==="practice"?practiceAnswer(true):streakAnswer(true); return;
+    }
   }
   const b=listenSide(d,c,"back"); vc.phase="speak"; vcStat("🔈 Answer…"); await vcSay(b.t,b.l); if(!live()) return;
   vc.phase="answer"; vcStat("🎤 Did you get it? Say yes or no");
