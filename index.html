@@ -1275,7 +1275,7 @@ function txt(s,big=true){
 const pronHTML = p => `<div class="pron">🗣️ ${esc(p)}</div>`;
 const sayBtn = (t,l) => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="${esc(t)}" data-l="${esc(l||"")}">🔊</span>`;
 let curSay=null, warnedVoice=false;
-function speak(t,lang="ja-JP",rate=.85){
+function speak(t,lang="ja-JP",rate=listenRate()){
   if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return null; }
   t=t.replace(/[0-9#*]\uFE0F?\u20E3/g,"").replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu,"").replace(/\s+/g," ").trim();   // don't read emojis aloud
   if(!t) return null;
@@ -1304,7 +1304,11 @@ function seqHTML(seq){
 let flipHook=null;
 function flipCard(){
   const el=$("#card"); if(!el||scr.busy) return;
-  if(vcScreen()&&vc.phase){ if(vc.phase==="think"&&vc.pending) vc.pending("flip"); return; }   // voice coach: only a "ready" flips
+  if(vcScreen()&&vc.phase){   // voice coach
+    if(vc.phase==="think"){ vc.pending&&vc.pending("flip"); return; }   // flipping is up to you (or "answer")
+    if(scr.flipped){ el.classList.toggle("flipped"); sfx("flip"); }     // answer already shown: turn it over to look, scoring still works
+    return;
+  }
   el.classList.toggle("flipped"); scr.flipped=el.classList.contains("flipped"); sfx("flip");
   flipHook && flipHook(scr.flipped); autoSay();
 }
@@ -1473,6 +1477,7 @@ function renderDeck(){
     <div class="row">
       ${!d.ordered?`<button class="btn ghost small" id="bRev">⇄ Direction: ${p.reverse?"back → front":"front → back"}</button>`:""}
       ${d.lang&&!d.sayWord?`<button class="btn ghost small" id="bReadFront">🔈 Read the front too: ${readFront(d)?"on":"off"}</button>`:""}
+      <span id="dkRateBox">${lsel("dkRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}</span>
       ${d.lang?`<button class="btn ghost small" id="bSpeak">🗣️ Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}
       ${d.ordered?"":`<button class="btn ghost small" id="bReport">💾 Save &amp; load</button>`}
       <button class="btn ghost small" id="bSet">🎚️ Set my progress</button>
@@ -1488,6 +1493,7 @@ function renderDeck(){
   const bm=$("#bFocusM"); if(bm) bm.onclick=()=>go("practice",{deckId:d.id,sessionStreak:0,focus:"missed"});
   if(!d.ordered) $("#bRev").onclick=()=>{ p.reverse=!p.reverse; save(); renderDeck(); };
   if(d.lang&&!d.sayWord) $("#bReadFront").onclick=()=>{ p.readFront=!readFront(d); save(); renderDeck(); toast(p.readFront?"🔈 Front will be read aloud too":"Front will stay silent"); };
+  $("#dkRate").onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); };
   if(d.lang) $("#bSpeak").onclick=()=>{ state.settings.speak=!state.settings.speak; save(); renderDeck(); if(state.settings.speak) toast("🗣️ Will read aloud"); };
   if(!d.ordered){
     $("#bPick").onclick=()=>go("picker",{deckId:d.id});
@@ -1513,8 +1519,9 @@ function renderStudy(){
     <div id="stage">${cardHTML(c,scr.anim||"cardIn")}</div>
     <div class="row"><button class="btn ghost" id="prev" ${scr.i===0?"disabled":""}>◀ Back</button>
       <button class="btn" id="next" ${scr.i===cs.length-1?"disabled":""}>Next ▶</button></div>
+    ${speechRow(d)}
     ${d.ordered?"":`<div style="text-align:center;margin-top:12px"><button class="btn ghost small" id="arch">📚 Shelve this card</button></div>`}${chain}`;
-  scr.flipped=false; bindBack(d); bindInfo("study"); $("#card").onclick=flipCard; autoSay();
+  scr.flipped=false; bindBack(d); bindInfo("study"); speechBind(); $("#card").onclick=flipCard; autoSay();
   $("#prev").onclick=()=>{scr.i--;scr.anim="cardIn";renderStudy();};
   $("#next").onclick=()=>{scr.i++;scr.anim="cardIn";renderStudy();};
   if(!d.ordered) $("#arch").onclick=()=>{ celebrate(shelveCard(d,c.i)); toast("📚 Shelved"); scr.anim="cardIn"; renderStudy(); };
@@ -1586,17 +1593,23 @@ function vcSay(text,lang){
   });
 }
 const vcStat=t=>{ const e=document.getElementById("vcStat"); if(e) e.textContent=t||""; };
-function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}">${lsel("vcRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}<button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button><button class="btn ghost small" id="vcRead" style="flex:0 0 auto;margin-left:8px">${readBackOn(deckById(scr.deckId))?"🔈 Read it back":"🔔 Just ding"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
+function speechRow(d){   // one speed for everything that speaks, plus auto-read (the voice coach does its own reading, so auto-read hides while 🎤 is on)
+  return `<div class="row" style="justify-content:center;margin-top:12px;align-items:center">${lsel("spRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}${d.lang?`<button class="btn ghost small" id="spAuto" style="flex:0 0 auto;margin-left:8px;display:${vcScreen()?"none":""}">🔈 Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}</div>`;
+}
+function speechBind(){
+  const r=document.getElementById("spRate"); if(r) r.onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); if(vc.phase==="speak") vcStart(); else if(curSay&&!vcScreen()) autoSay(); };   // re-read the current line at the new speed
+  const a=document.getElementById("spAuto"); if(a) a.onclick=()=>{ state.settings.speak=!state.settings.speak; save(); a.textContent=`🔈 Auto-read: ${state.settings.speak?"on":"off"}`; toast(state.settings.speak?"🔈 Cards will be read aloud":"Cards stay silent (tap 🔊 to hear one)"); };
+}
+function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}"><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button><button class="btn ghost small" id="vcRead" style="flex:0 0 auto;margin-left:8px">${readBackOn(deckById(scr.deckId))?"🔈 Read it back":"🔔 Just ding"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
 function vcBind(){
   const b=document.getElementById("vcBtn"); if(!b) return;
   const vm=document.getElementById("vcMatch"); vm.onclick=()=>{ state.settings.voiceMatch=!voiceMatchOn(); save(); vm.textContent=`🎯 Match answers: ${voiceMatchOn()?"on":"off"}`; toast(voiceMatchOn()?"🎯 Say the answer and it marks you right":"Matching off: flip, then say yes or no"); };
   const vr=document.getElementById("vcRead"); vr.onclick=()=>{ const d=deckById(scr.deckId); P(d).vcReadBack=!readBackOn(d); save(); vr.textContent=readBackOn(d)?"🔈 Read it back":"🔔 Just ding"; toast(readBackOn(d)?"🔈 A correct answer is read back":"🔔 A correct answer just dings and moves on"); };
-  const rs=document.getElementById("vcRate"); rs.onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); if(vc.phase==="speak") vcStart(); };   // re-read the current line at the new speed
   b.onclick=async()=>{
     if(scr.busy) return;
     const on=!state.settings.voice;
     if(on){ try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(t=>t.stop()); }catch(e){ toast("🎤 Microphone is blocked. Allow it in the site settings"); return; } }
-    state.settings.voice=on; save(); b.textContent=`🎤 Voice: ${on?"on":"off"}`; document.getElementById("vcRateBox").style.display=on?"inline-flex":"none";
+    state.settings.voice=on; save(); b.textContent=`🎤 Voice: ${on?"on":"off"}`; document.getElementById("vcRateBox").style.display=on?"inline-flex":"none"; const sa=document.getElementById("spAuto"); if(sa) sa.style.display=on?"none":"";
     if(on){ toast("🎤 Say “answer”, then “yes” or “no”"); vcStart(); } else { vcStop(); try{speechSynthesis.cancel();}catch(e){} vcStat(""); }
   };
 }
@@ -1632,7 +1645,7 @@ async function vcStart(){   // called after every Practice / Run card is drawn
 
 /* ================= Listen (hands-free auto-play: read front, think, read back) ================= */
 const LISTEN_RATE=[.6,.75,.85,1,1.15,1.3,1.5,1.75,2];
-const listenRate=()=>state.settings.listenRate||.85;
+const listenRate=()=>(state&&state.settings&&state.settings.listenRate)||.85;
 const LISTEN_THINK=[1,2,3,4,5,6], LISTEN_GAP=[0,.5,1,1.5,2,3,4,6];
 const listenThink=()=>Math.min(6,state.settings.listenThink||3), listenGap=()=>{ const g=state.settings.listenGap; return g===undefined?.5:Math.min(6,g); };
 const lsel=(id,label,opts,cur,unit)=>`<label class="lsel">${label}<select id="${id}">${opts.map(v=>`<option value="${v}" ${v===cur?"selected":""}>${v}${unit}</option>`).join("")}</select></label>`;
@@ -1745,11 +1758,11 @@ function renderPractice(){
       <small>${m}/${p.unlocked} mastered in this set${scr.sessionStreak>1?` · <span class="flame">🔥</span> ${scr.sessionStreak}`:""}</small></div>
     ${scr.focus||nm?`<div class="seg"><button data-f="all" class="${scr.focus?"":"on"}">🎯 All (${p.unlocked})</button><button data-f="review" class="${scr.focus==="review"?"on":""}">📝 To review (${nm})</button>${nx||scr.focus==="missed"?`<button data-f="missed" class="${scr.focus==="missed"?"on":""}">🥀 Missed (${nx})</button>`:""}</div>`:""}
     ${streakReady(d)?`<button class="btn orange streakgo" id="goStreak">🔥 All mastered! Start your Run →</button>`:""}
-    <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>${vcBtn()}`;
+    <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>${speechRow(d)}${vcBtn()}`;
   const gs=$("#goStreak"); if(gs) gs.onclick=()=>startStreak(d);
   app.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{ if(scr.busy) return; const f=b.dataset.f==="all"?false:b.dataset.f; if(f===(scr.focus||false)) return; scr.focus=f; scr.cur=null; renderPractice(); });
   bindBack(d); bindInfo("practice"); $("#card").onclick=flipCard; autoSay();
-  flipHook=practiceActions; practiceActions(); vcBind(); vcStart();
+  flipHook=practiceActions; practiceActions(); vcBind(); speechBind(); vcStart();
 }
 function practiceActions(){
   const a=$("#actions"), d=deckById(scr.deckId);
@@ -1814,10 +1827,10 @@ function renderStreak(){
       <button class="btn ghost small" id="jFwd" ${scr.idx>=scr.furthest?"disabled":""}>⏩ Forward${scr.idx<scr.furthest?` to ${scr.furthest+1}`:""}</button>
       <button class="btn ghost small" id="jPick">📍 Jump to…</button>
     </div>
-    <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>${vcBtn()}`;
+    <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>${speechRow(d)}${vcBtn()}`;
   $("#jStart").onclick=()=>streakJump(0); $("#jBack").onclick=()=>streakJump(Math.max(0,scr.idx-5)); $("#jFwd").onclick=()=>streakJump(scr.furthest); $("#jPick").onclick=()=>{ if(!scr.busy) jumpModal(); };
   $("#tRew").onclick=()=>{ if(scr.busy) return; scr.rewind=!scr.rewind; P(d).rewind=scr.rewind; save(); renderStreak(); toast(scr.rewind?"↩️ A miss will rewind you":"➡️ A miss just moves you on"); };
-  bindBack(d); bindInfo("streak"); $("#card").onclick=flipCard; flipHook=streakActions; streakActions(); vcBind(); vcStart();
+  bindBack(d); bindInfo("streak"); $("#card").onclick=flipCard; flipHook=streakActions; streakActions(); vcBind(); speechBind(); vcStart();
 }
 function streakJump(to){
   if(scr.busy||to===scr.idx) return;
