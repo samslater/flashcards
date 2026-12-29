@@ -1583,6 +1583,7 @@ async function vcStart(){   // called after every Practice / Run card is drawn
   const tok=vc.tok, me=scr, live=()=>vc.tok===tok&&scr===me;
   const d=deckById(scr.deckId), c=cardsOf(d)[scr.name==="practice"?scr.cur:scr.idx];
   if(!c||scr.busy) return;
+  if(scr.vcAnnounce){ const m=scr.vcAnnounce; scr.vcAnnounce=null; vcStat("🔥 "+m); sfx("win"); await vcSay(m,"en-US"); if(!live()) return; }
   const fail=r=>{ if(typeof r==="string"&&r.startsWith("error")){ state.settings.voice=false; save(); const b=document.getElementById("vcBtn"); if(b) b.textContent="🎤 Voice: off"; vcStat(""); toast("🎤 Can't use the microphone. Voice turned off"); return true; } return false; };
   if(!scr.flipped){
     const f=listenSide(d,c,"front"); vc.phase="speak"; vcStat("🔈 Listen…"); await vcSay(f.t,f.l); if(!live()) return;
@@ -1743,6 +1744,7 @@ function practiceAnswer(ok){
   const nowM=c.s>=state.settings.mastery, msg=checkProgress(d);
   $(".card3d").classList.add(ok?"pop":"shake"); sfx(ok?"good":"bad");
   const ready=streakReady(d);
+  if(ok&&!was&&nowM&&ready&&voiceOn()) scr.vcAnnounce="All mastered! Ready for your run.";   // the voice coach says it before the next card
   toast(ok ? (!was&&nowM ? (ready?"🔥 All mastered! Run time!":"⭐ Mastered!") : pick(CHEERS)) : pick(OOPS));
   if(ok){ const t=cheerTier(c,was,scr.sessionStreak); if(t>=3) confetti(t>=4?60:50); yay(t); }
   if(ok&&scr.sessionStreak%5===0){ setTimeout(()=>{toast(`🔥 ${scr.sessionStreak} in a row!`);confetti(60);},700); }
