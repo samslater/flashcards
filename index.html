@@ -1540,7 +1540,11 @@ function answerForms(c,lang){   // the short ways the answer could be said; none
   return base.split(/\s*(?:\/|\bor\b)\s*/i).map(normSpeech).filter(x=>x&&x.length<=40&&x.split(" ").length<=4);
 }
 const matchSpoken=(t,forms,lang)=>{
-  if(/^ja/i.test(lang||"")){ const sp=normJa(t); return !!sp&&forms.some(f=>sp.includes(f)||editDist(sp,f)<=Math.floor(f.length/6)); }
+  if(/^ja/i.test(lang||"")){
+    const sp=normJa(t).replace(/^(えっと|えーと|あのー|あの|うーん)/,"");
+    // very short answers (き, いぬ, はい) must be the whole utterance, or "かわいい" would match "かわ" and anything with き would match "tree"
+    return !!sp&&forms.some(f=>f.length<=3?sp===f:(sp.includes(f)||editDist(sp,f)<=Math.floor(f.length/6)));
+  }
   const sp=normSpeech(t).split(" ").filter(Boolean); return forms.some(f=>f.split(" ").every(ft=>sp.some(w=>closeWord(w,ft)))); };
 const vcDing=()=>{ tone(880,.12,"sine",0,.2,true); tone(1318,.22,"sine",.1,.18,true); };
 const vcWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",i*.1,.16,true));
