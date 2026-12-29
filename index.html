@@ -1283,7 +1283,8 @@ function speak(t,lang="ja-JP",rate=listenRate()){
   const norm=x=>(x||"").replace("_","-").toLowerCase(), want=norm(lang), pre=want.slice(0,2), voices=syn.getVoices();
   // prefer voices installed on the device: online ones (like Chrome's "Google 日本語") ignore the speed setting
   const pickV=f=>voices.find(v=>f(v)&&v.localService)||voices.find(f);
-  const v=pickV(v=>norm(v.lang)===want)||pickV(v=>norm(v.lang).startsWith(pre));
+  const chosen=((state.settings.voicePick||{})[pre]||""), mine=chosen&&voices.find(v=>v.name===chosen&&norm(v.lang).startsWith(pre));   // a voice picked in the 🗣️ Voice menu wins
+  const v=mine||pickV(v=>norm(v.lang)===want)||pickV(v=>norm(v.lang).startsWith(pre));
   if(v&&!v.localService&&Math.abs(rate-.85)>.01&&!warnedRate){ warnedRate=true; toast("This voice can't change speed on this device"); }
   if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No voice for this language on this device"); }
   syn.cancel(); syn.speak(u); return u;
@@ -1597,10 +1598,22 @@ function vcSay(text,lang){
 }
 const vcStat=t=>{ const e=document.getElementById("vcStat"); if(e) e.textContent=t||""; };
 function speechRow(d){   // one speed for everything that speaks, plus auto-read (the voice coach does its own reading, so auto-read hides while 🎤 is on)
-  return `<div class="row" style="justify-content:center;margin-top:12px;align-items:center">${lsel("spRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}${d.lang?`<button class="btn ghost small" id="spAuto" style="flex:0 0 auto;margin-left:8px;display:${vcScreen()?"none":""}">🔈 Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}</div>`;
+  return `<div class="row" style="justify-content:center;margin-top:12px;align-items:center">${lsel("spRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}${d.lang?`<span id="spVoiceBox" style="margin-left:8px"></span>`:""}${d.lang?`<button class="btn ghost small" id="spAuto" style="flex:0 0 auto;margin-left:8px;display:${vcScreen()?"none":""}">🔈 Auto-read: ${state.settings.speak?"on":"off"}</button>`:""}</div>`;
 }
 function speechBind(){
   const r=document.getElementById("spRate"); if(r) r.onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); if(vc.phase==="speak") vcStart(); else if(curSay&&!vcScreen()) autoSay(); };   // re-read the current line at the new speed
+  const box=document.getElementById("spVoiceBox");
+  if(box&&window.speechSynthesis){   // which voice speaks the deck's language. Online voices can't change speed, so they are flagged
+    const fill=()=>{
+      const d=deckById(scr.deckId), pre=(d.lang||"").slice(0,2).toLowerCase(), vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(pre));
+      if(!document.getElementById("spVoiceBox")) return;
+      if(!vs.length){ box.innerHTML=`<span class="small" style="color:#fff;font-weight:700">No ${esc(pre)} voice installed</span>`; return; }
+      const cur=(state.settings.voicePick||{})[pre]||"";
+      box.innerHTML=`<label class="lsel">🗣️ Voice<select id="spVoice"><option value="">Auto (prefers on-device)</option>${vs.map(v=>`<option value="${esc(v.name)}" ${v.name===cur?"selected":""}>${esc(v.name)}${v.localService?"":" (online, speed fixed)"}</option>`).join("")}</select></label>`;
+      document.getElementById("spVoice").onchange=e=>{ (state.settings.voicePick||(state.settings.voicePick={}))[pre]=e.target.value; save(); e.target.blur(); toast("🗣️ Tap 🔊 to hear it"); };
+    };
+    fill(); speechSynthesis.onvoiceschanged=fill;
+  }
   const a=document.getElementById("spAuto"); if(a) a.onclick=()=>{ state.settings.speak=!state.settings.speak; save(); a.textContent=`🔈 Auto-read: ${state.settings.speak?"on":"off"}`; toast(state.settings.speak?"🔈 Cards will be read aloud":"Cards stay silent (tap 🔊 to hear one)"); };
 }
 function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}"><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button><button class="btn ghost small" id="vcRead" style="flex:0 0 auto;margin-left:8px">${readBackOn(deckById(scr.deckId))?"🔈 Read it back":"🔔 Just ding"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
