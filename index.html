@@ -1228,7 +1228,7 @@ const MODE_INFO = {
   practice: {emoji:"🎯", name:"Practice", short:()=>`Cards come up in random order. Get one right ${state.settings.mastery} times in a row to master it.`,
     long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
       <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
-      <ul><li><b>🎤 Voice</b> (Chrome works best; when a Japanese answer is expected, the commands are Japanese: こたえ to flip, はい / いいえ for yes / no) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count; Japanese is compared in kana, so kanji the recognizer writes may not match), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. After a match it <b>🔈 reads the answer back</b> (nice for languages) or, with <b>🔔 Just ding</b>, only dings and moves on; that choice is remembered for each deck. It also says it out loud when your Run is cleared. If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
+      <ul><li><b>🎤 Voice</b> (Chrome works best; when a Japanese answer is expected, the commands are Japanese: こたえ to flip, はい / いいえ for yes / no) makes it hands-free: it reads the front aloud, then you can <b>say the answer</b> and, if it matches (short answers only, close spellings count; Japanese is compared in kana, so kanji the recognizer writes may not match), it marks you ✅ and moves on. Turn that off with <b>🎯 Match answers</b>. After a match it <b>🔈 reads the answer back</b> (nice for languages) or, with <b>🔔 Just ding</b>, only dings and moves on; that choice is remembered for each deck. It also says it out loud when your Run is cleared. Right and wrong answers each get their own sound (a ding or a low buzz, even with game sounds off) so you can hear the result without looking. If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed. Otherwise you think, then say <b>“answer”</b> (or “ready”, “okay”, “next”, or even “yes” / “no”) or tap the card to flip it. Use <b>🗣️ Speed</b> to change how fast it talks. It reads the answer and listens for <b>“yes”</b> / <b>“right”</b> or <b>“no”</b> / <b>“wrong”</b>, scores the card just like tapping ✅ or ❌, and moves on. The buttons still work any time. It needs the microphone and an internet connection. Speed is the 🗣️ setting in 🎧 Listen.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
   picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
     long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
       <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
@@ -1363,6 +1363,7 @@ function tone(f,t=.12,type="sine",when=0,vol=.14,force=false){
   }catch(e){}
 }
 function sfx(k){
+  if(vc.cued&&(k==="good"||k==="bad")){ vc.cued=false; return; }   // the voice coach already gave its own right / wrong cue for this answer
   if(k==="flip") tone(520,.06,"triangle");
   if(k==="good"){ tone(660,.1,"triangle"); tone(880,.14,"triangle",.09); }
   if(k==="bad"){ tone(260,.16,"sawtooth",0,.08); tone(190,.22,"sawtooth",.12,.08); }
@@ -1568,14 +1569,16 @@ const matchSpoken=(t,forms,lang)=>{
     return !!sp&&forms.some(f=>f.length<=3?sp===f:(sp.includes(f)||editDist(sp,f)<=Math.floor(f.length/6)));
   }
   const sp=normSpeech(t).split(" ").filter(Boolean); return forms.some(f=>f.split(" ").every(ft=>sp.some(w=>closeWord(w,ft)))); };
-const vcDing=()=>{ tone(880,.12,"sine",0,.2,true); tone(1318,.22,"sine",.1,.18,true); };
+const vcGood=()=>{ vc.cued=true; tone(880,.12,"sine",0,.2,true); tone(1318,.22,"sine",.1,.18,true); };   // right: a bright ding
+const vcBad=(when=0)=>{ vc.cued=true; tone(260,.18,"sawtooth",when,.1,true); tone(190,.26,"sawtooth",when+.14,.1,true); };   // wrong: a low buzz
+const vcLate=()=>{ vcGood(); vcBad(.55); };   // you said it, but only after flipping: ding, then the miss buzz
 const vcWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",i*.1,.16,true));
 const readBackOn=d=>P(d).vcReadBack!==false;   // per deck: read a correct answer back, or just ding
 const voiceMatchOn=()=>state.settings.voiceMatch!==false;
 const vc={tok:0,pending:null,phase:null};
 const voiceOn=()=>!!(SR&&state.settings.voice);
 const vcScreen=()=>voiceOn()&&(scr.name==="practice"||scr.name==="streak");
-function vcStop(){ vc.tok++; vc.phase=null; const f=vc.pending; vc.pending=null; f&&f(null); }
+function vcStop(){ vc.tok++; vc.phase=null; vc.cued=false; const f=vc.pending; vc.pending=null; f&&f(null); }
 function vcHear(judge,opts={}){   // resolves with judge()'s value, "flip"/true/false from a button or key, "error:…", or null when cancelled
   return new Promise(res=>{
     let done=false, rec=null;
@@ -1655,8 +1658,8 @@ async function vcStart(){   // called after every Practice / Run card is drawn
     const el=$("#card"); if(!el) return;
     el.classList.add("flipped"); scr.flipped=true; sfx("flip"); flipHook&&flipHook(true);
     if(r==="match"){   // you said it: read the right answer back (good for languages) or just ding, then mark it right and move on
-      if(readBackOn(d)){ const b=listenSide(d,c,"back"); vc.phase="speak"; vcStat("✅ That's it! 🔈"); await vcSay(b.t,b.l); if(!live()) return; }
-      else vcDing();
+      vcGood();
+      if(readBackOn(d)){ const b=listenSide(d,c,"back"); vc.phase="speak"; vcStat("✅ That's it! 🔈"); await new Promise(r=>setTimeout(r,450)); await vcSay(b.t,b.l); if(!live()) return; }
       vc.phase=null; vcStat("✅ That's it!"); scr.name==="practice"?practiceAnswer(true):streakAnswer(true); return;
     }
   }
@@ -1668,8 +1671,8 @@ async function vcStart(){   // called after every Practice / Run card is drawn
   const late=voiceMatchOn()&&al===b.l?answerForms(c,al):[];
   const r=await vcHear(t=>{ const v=judgeSpeech(t,al); return v!==null?v:(late.length&&matchSpoken(t,late,al)?"late":null); },{lang:al,heard:t=>vcStat(`${isJa(al)?"🎤 Did you get it? Say はい (yes) or いいえ (no)":"🎤 Did you get it? Say yes or no"} · 👂 “${t}”`)}); if(!live()||fail(r)) return;
   vc.phase=null;
-  if(r==="late"){ vcDing(); vcStat("👍 You said it! It counts as missed since you flipped first"); scr.name==="practice"?practiceAnswer(false):streakAnswer(false); return; }
-  vcStat(r?"✅ Got it":"❌ Missed");
+  if(r==="late"){ vcLate(); vcStat("👍 You said it! It counts as missed since you flipped first"); scr.name==="practice"?practiceAnswer(false):streakAnswer(false); return; }
+  vcStat(r?"✅ Got it":"❌ Missed"); r?vcGood():vcBad();
   scr.name==="practice"?practiceAnswer(!!r):streakAnswer(!!r);
 }
 
