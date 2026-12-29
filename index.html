@@ -1274,7 +1274,7 @@ function txt(s,big=true){
 }
 const pronHTML = p => `<div class="pron">🗣️ ${esc(p)}</div>`;
 const sayBtn = (t,l) => `<span class="say" role="button" aria-label="Hear it" onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="${esc(t)}" data-l="${esc(l||"")}">🔊</span>`;
-let curSay=null, warnedVoice=false, warnedRate=false;
+let curSay=null, warnedVoice=false;
 const normLang=x=>(x||"").replace("_","-").toLowerCase();
 function voiceFor(lang){   // the voice that will speak this language: one picked in the 🗣️ Voice menu, else an on-device voice, else any
   const voices=("speechSynthesis" in window)?speechSynthesis.getVoices():[], want=normLang(lang), pre=want.slice(0,2);
@@ -1288,7 +1288,6 @@ function speak(t,lang="ja-JP",rate=listenRate()){
   if(!t) return null;
   const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=rate;
   const v=voiceFor(lang), voices=syn.getVoices();
-  if(v&&!v.localService&&Math.abs(rate-.85)>.01&&!warnedRate){ warnedRate=true; toast("This voice can't change speed on this device"); }
   if(v) u.voice=v; else if(voices.length&&!warnedVoice){ warnedVoice=true; toast("No voice for this language on this device"); }
   syn.cancel(); syn.speak(u); return u;
 }
@@ -1606,8 +1605,8 @@ function speechRow(d){   // one speed for everything that speaks, plus auto-read
 const voiceNote=lang=>{   // always-visible: which voice is really being used, and whether it can change speed
   const v=voiceFor(lang), pre=(lang||"").slice(0,2);
   if(!("speechSynthesis" in window)) return "🔇 This browser can't speak";
-  if(!v) return speechSynthesis.getVoices().length?`⚠️ No ${pre} voice on this device. The browser's default will be used.`:"Loading voices…";
-  return v.localService?`🗣️ Using ${v.name} (on this device, speed works)`:`⚠️ Using ${v.name}: an online voice, so the speed setting is ignored. Pick another in the Voice menu or install a ${pre} voice.`;
+  if(!v) return speechSynthesis.getVoices().length?`No ${pre} voice found. The browser's default will be used.`:"Loading voices…";
+  return `🗣️ Using ${v.name} (${v.localService?"on this device":"online"}). If speed doesn't change, try another voice in the menu.`;
 };
 function speechBind(){
   const r=document.getElementById("spRate"); if(r) r.onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); if(vc.phase==="speak") vcStart(); else if(curSay&&!vcScreen()) autoSay(); };   // re-read the current line at the new speed
@@ -1619,7 +1618,7 @@ function speechBind(){
       const note=document.getElementById("spVoiceNote"); if(note) note.textContent=voiceNote(d.lang);
       if(!vs.length){ box.innerHTML=`<span class="small" style="color:#fff;font-weight:700">No ${esc(pre)} voice installed</span>`; return; }
       const cur=(state.settings.voicePick||{})[pre]||"";
-      box.innerHTML=`<label class="lsel">🗣️ Voice<select id="spVoice"><option value="">Auto (prefers on-device)</option>${vs.map(v=>`<option value="${esc(v.name)}" ${v.name===cur?"selected":""}>${esc(v.name)}${v.localService?"":" (online, speed fixed)"}</option>`).join("")}</select></label>`;
+      box.innerHTML=`<label class="lsel">🗣️ Voice<select id="spVoice"><option value="">Auto</option>${vs.map(v=>`<option value="${esc(v.name)}" ${v.name===cur?"selected":""}>${esc(v.name)}${v.localService?"":" (online)"}</option>`).join("")}</select></label>`;
       document.getElementById("spVoice").onchange=e=>{ (state.settings.voicePick||(state.settings.voicePick={}))[pre]=e.target.value; save(); e.target.blur(); const n=document.getElementById("spVoiceNote"); if(n) n.textContent=voiceNote(deckById(scr.deckId).lang); toast("🗣️ Tap 🔊 to hear it"); };
     };
     fill(); speechSynthesis.onvoiceschanged=fill;
