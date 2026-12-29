@@ -1534,7 +1534,14 @@ const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:
 const normSpeech=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"").replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean).map(w=>w in NUMW?String(NUMW[w]):w).join(" ");
 function editDist(a,b){ const m=a.length,n=b.length; let prev=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return prev[n]; }
 const closeWord=(a,b)=>a===b||(Math.min(a.length,b.length)>=5&&editDist(a,b)<=(Math.max(a.length,b.length)>=9?2:1));
-const normJa=t=>String(t).normalize("NFKC").replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/[\s\p{P}\p{S}]/gu,"").toLowerCase();   // katakana to hiragana, drop spaces and punctuation
+// The recognizer often writes everyday words in kanji. Map the ones the built-in Japanese decks use back to kana so they can be compared.
+const KANJI_KANA=Object.entries({"今日":"きょう","明日":"あした","今晩":"こんばん","有難う":"ありがとう","有り難う":"ありがとう","乾杯":"かんぱい","美味しい":"おいしい","御飯":"ごはん","ご飯":"ごはん","御茶":"おちゃ","お茶":"おちゃ","水":"みず","魚":"さかな","肉":"にく","卵":"たまご","猫":"ねこ","犬":"いぬ","山":"やま","川":"かわ","海":"うみ","木":"き","花":"はな","空":"そら","雨":"あめ","大きい":"おおきい","小さい":"ちいさい","可愛い":"かわいい","楽しい":"たのしい","友達":"ともだち","お母さん":"おかあさん","お父さん":"おとうさん","母さん":"かあさん","父さん":"とうさん","分かりました":"わかりました","分かりません":"わかりません","助けて":"たすけて","好き":"すき","青い":"あおい","お願い":"おねがい","御願い":"おねがい","幾ら":"いくら","何処":"どこ","此れ":"これ","初めまして":"はじめまして","お早う":"おはよう","御早う":"おはよう","お休み":"おやすみ","済みません":"すみません","御免なさい":"ごめんなさい","左様なら":"さようなら","又ね":"またね","宜しく":"よろしく","下さい":"ください","私":"わたし","何":"なに"}).sort((a,b)=>b[0].length-a[0].length);
+const normJa=t=>{
+  let x=String(t).normalize("NFKC"); const bare=x.replace(/[\s\p{P}\p{S}]/gu,"");
+  if(bare==="今日は"||bare==="今日わ") x="こんにちは";   // on its own this is the greeting, not "today"
+  for(const [k,v] of KANJI_KANA) x=x.split(k).join(v);
+  return x.replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/[\s\p{P}\p{S}]/gu,"").toLowerCase();   // katakana to hiragana, drop spaces and punctuation
+};
 function answerForms(c,lang){   // the short ways the answer could be said; none for long answers, which nobody recites word for word
   const ja=/^ja/i.test(lang||"");
   if(ja){ const f=normJa(c.a.split("\n")[0].replace(/[（(][^）)]*[）)]/g,"")); return f&&f.length<=30?[f]:[]; }
