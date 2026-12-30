@@ -2054,19 +2054,26 @@ const vc={tok:0,pending:null,phase:null};
 const voiceOn=()=>!!(SR&&state.settings.voice);
 const vcScreen=()=>voiceOn()&&(scr.name==="practice"||scr.name==="streak");
 function vcStop(){ vc.tok++; vc.phase=null; vc.cued=false; const f=vc.pending; vc.pending=null; f&&f(null); }
+async function micTrack(){   // the microphone picked in the 🎙️ menu, or null for the browser's default
+  const id=state.settings.micPick; if(!id||!navigator.mediaDevices) return null;
+  try{ const st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id}}}); return st.getAudioTracks()[0]||null; }catch(e){ return null; }
+}
 function vcHear(judge,opts={}){   // resolves with judge()'s value, "flip"/true/false from a button or key, "error:…", or null when cancelled
   return new Promise(res=>{
-    let done=false, rec=null;
-    const fin=v=>{ if(done) return; done=true; if(vc.pending===fin) vc.pending=null; try{rec&&rec.abort();}catch(e){} res(v); };
+    let done=false, rec=null, mic=null;
+    const fin=v=>{ if(done) return; done=true; if(vc.pending===fin) vc.pending=null; try{rec&&rec.abort();}catch(e){} try{mic&&mic.stop();}catch(e){} res(v); };
     vc.pending=fin;
+    micTrack().then(t=>{ if(done){ t&&t.stop(); return; } mic=t;
     try{
       rec=new SR(); rec.lang=opts.lang||"en-US"; rec.interimResults=true; rec.maxAlternatives=3; rec.continuous=false;
       rec.onresult=e=>{ if(opts.heard){ const last=e.results[e.results.length-1]; opts.heard(last[0].transcript); }
         for(let r=e.resultIndex;r<e.results.length;r++) for(let a=0;a<e.results[r].length;a++){ const v=judge(e.results[r][a].transcript); if(v!==null) return fin(v); } };
       rec.onerror=e=>{ if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)) fin("error:"+e.error); };
-      rec.onend=()=>{ if(!done) try{rec.start();}catch(x){ fin("error"); } };   // Chrome stops after a quiet moment; keep listening until we get an answer
-      rec.start();
+      const go=()=>{ if(mic){ try{ return rec.start(mic); }catch(x){ mic.stop(); mic=null; } } rec.start(); };   // a picked mic is handed to the recognizer; browsers that can't take one just use their default
+      rec.onend=()=>{ if(!done) try{go();}catch(x){ fin("error"); } };   // Chrome stops after a quiet moment; keep listening until we get an answer
+      go();
     }catch(e){ fin("error"); }
+    });
   });
 }
 function vcSay(text,lang){
@@ -2115,15 +2122,24 @@ function speechBind(){
   const sn=document.getElementById("spSnd"); if(sn) sn.onclick=()=>{ if(vcScreen()) state.settings.cues=!soundsOn(); else state.settings.sound=!soundsOn(); save(); speechLabels(); toast(soundsOn()?"🔔 Sounds on":"🔕 Sounds off"); };
   speechLabels();
 }
-function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"}"><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
+function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"};align-items:center"><span id="vcMicBox"></span><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
 function vcBind(){
   const b=document.getElementById("vcBtn"); if(!b) return;
+  const micFill=async()=>{
+    const box=document.getElementById("vcMicBox"); if(!box||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices) return;
+    let ds=[]; try{ ds=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==="audioinput"&&x.deviceId&&x.deviceId!=="default"&&x.deviceId!=="communications"); }catch(e){}
+    if(!document.getElementById("vcMicBox")) return;
+    const cur=state.settings.micPick||"";
+    box.innerHTML=ds.length<2?"":`<label class="lsel">🎙️ Mic<select id="vcMic"><option value="">Browser default</option>${ds.map((x,i)=>`<option value="${esc(x.deviceId)}" ${x.deviceId===cur?"selected":""}>${esc(x.label||"Microphone "+(i+1))}</option>`).join("")}</select></label>`;
+    const sel=document.getElementById("vcMic"); if(sel) sel.onchange=e=>{ state.settings.micPick=e.target.value; save(); e.target.blur(); toast(e.target.value?"🎙️ Using that mic. If it still hears the wrong one, your browser can't switch mics":"🎙️ Using the browser's default mic"); if(vc.phase) vcStart(); };
+  };
+  micFill(); if(navigator.mediaDevices) navigator.mediaDevices.ondevicechange=micFill;
   const vm=document.getElementById("vcMatch"); vm.onclick=()=>{ state.settings.voiceMatch=!voiceMatchOn(); save(); vm.textContent=`🎯 Match answers: ${voiceMatchOn()?"on":"off"}`; toast(voiceMatchOn()?"🎯 Say the answer and it marks you right":"Matching off: flip, then say yes or no"); };
   b.onclick=async()=>{
     if(scr.busy) return;
     const on=!state.settings.voice;
     if(on){ try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(t=>t.stop()); }catch(e){ toast("🎤 Microphone is blocked. Allow it in the site settings"); return; } }
-    state.settings.voice=on; save(); b.textContent=`🎤 Voice: ${on?"on":"off"}`; document.getElementById("vcRateBox").style.display=on?"inline-flex":"none"; speechLabels();
+    state.settings.voice=on; save(); b.textContent=`🎤 Voice: ${on?"on":"off"}`; document.getElementById("vcRateBox").style.display=on?"inline-flex":"none"; speechLabels(); if(on) micFill();
     if(on){ toast("🎤 Say “answer”, then “yes” or “no”"); vcStart(); } else { vcStop(); try{speechSynthesis.cancel();}catch(e){} vcStat(""); }
   };
 }
