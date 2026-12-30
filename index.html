@@ -2033,9 +2033,9 @@ function renderStudy(){
 
 /* ================= Voice coach: hands-free Practice and Run ================= */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const SAID_NO=/\b(no|nope|nah|not|wrong|incorrect|miss|missed|again|fail|failed|bad)\b/, SAID_YES=/\b(yes|yeah|yep|yup|yea|right|correct|got it|good|nailed it)\b/;
+const SAID_NO=/\b(no|nope|nah|not|wrong|incorrect|miss|missed|again|fail|failed|bad|don.?t know|no idea|not sure|idk|unsure|give up|skip|pass)\b/, SAID_YES=/\b(yes|yeah|yep|yup|yea|right|correct|got it|good|nailed it)\b/;
 const SAID_READY=/\b(answer|ready|flip|show|reveal|done|next|okay|ok|go|got it|i know)\b/;
-const JA_NO=/(いいえ|いや|ちがう|違う|だめ|ダメ)/, JA_YES=/(はい|ええ|うん|そう|せいかい|正解)/, JA_READY=/(こたえ|答え|つぎ|次|わかった|わかりました)/;
+const JA_NO=/(いいえ|いや|ちがう|違う|だめ|ダメ|わからない|わかりません|分からない|しらない|知らない|パス)/, JA_YES=/(はい|ええ|うん|そう|せいかい|正解)/, JA_READY=/(こたえ|答え|つぎ|次|わかった|わかりました)/;
 const isJa=l=>/^ja/i.test(l||"");
 // One language per card: when a Japanese answer is expected, the commands are Japanese only; otherwise English only
 const judgeSpeech=(t,lang)=>{ if(isJa(lang)) return JA_NO.test(t)?false:JA_YES.test(t)?true:null; t=t.toLowerCase(); return SAID_NO.test(t)?false:SAID_YES.test(t)?true:null; };
