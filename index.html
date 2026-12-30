@@ -1568,7 +1568,7 @@ const BUILTIN = [
    note:"473 cards for someone past the basics: everyday phrases, food, travel, family, the body, time, then verbs (key present forms, irregular past participles, imperfect, future, conditional, the subjunctive and its triggers), connecting words, idioms and a few false friends. Nouns include il / la. Cards come in a shuffled order. Tap 🧺 Pick cards to scroll the list and 📚 shelve anything you already know cold. Tap ⇄ to go Italian → English."},
   {id:"vocab-adv", name:"Vocabulary Picker", emoji:"🧠", ordered:false, pool:true, defaultIn:true, lang:"en-US", sayWord:true, rare:VOCAB_RARE, cards:VOCAB, builtin:true,
    note:"544 words: useful ones a step above everyday, plus ✨ obscure but delightful ones. Each word has a simple respelling (capitals mark the stressed syllable) and a 🔊 button to hear it. Everything starts in your deck. Tap 🧺 Pick cards to scroll the list and 📚 shelve the words you don't want, or filter to just the obscure ones."},
-  {id:"measures", name:"Kitchen Measures", emoji:"🥣", ordered:false, cards:MEASURES, builtin:true,
+  {id:"measures", name:"Kitchen Measures", emoji:"🥣", ordered:false, units:true, cards:MEASURES, builtin:true,
    note:"Cooking conversions, roughly. Which units belong to US vs metric, then oz, lb, g, cups, pints, quarts, mL, inches, mm and oven temperatures. Numbers are rounded to be easy to remember. Tap ⇄ to flip direction (answer → question)."},
   {id:"states", name:"US States A–Z", emoji:"🗽", ordered:true, items:STATES, builtin:true},
   {id:"presidents", name:"US Presidents", emoji:"🏛️", ordered:true, items:PRESIDENTS, builtin:true},
@@ -1663,7 +1663,8 @@ function cardsOf0(d){
     seq:[...(i<3?["🏁 START"]:[]), ...d.items.slice(Math.max(0,i-3),i)]}));
   const rev = P(d).reverse;
   return d.cards.map(([f,b,g,pr],i)=>{
-    const c = rev ? {i,q:b,a:f,label:"Recall it 🤔"} : {i,q:f,a:b,label:"Recall it 🤔"};
+    const [def,...ex]=String(b).split("\n");
+    const c = rev ? (d.sayWord ? {i,q:def,a:[f,...ex].join("\n"),label:"Which word? 🤔"} : {i,q:b,a:f,label:"Recall it 🤔"}) : {i,q:f,a:b,label:"Recall it 🤔"};   // vocab reversed: the example sentence would give the word away, so it waits on the back
     if(g) c.gloss=g;
     if(d.lang){
       if(d.sayWord){ c.sayOn = rev?"back":"front"; c.say = f.replace(/\s*\([^)]*\)\s*$/,""); }   // the English word itself (front)
@@ -1758,9 +1759,29 @@ function voiceFor(lang){   // the voice that will speak this language: one picke
   const chosen=(state.settings.voicePick||{})[pre]||"", mine=chosen&&voices.find(v=>v.name===chosen&&normLang(v.lang).startsWith(pre));
   return mine||pickV(v=>normLang(v.lang)===want)||pickV(v=>normLang(v.lang).startsWith(pre))||null;
 }
+// What actually gets spoken: no (n.) / (v.) / (humorous) notes, no symbols, "Hello / Goodbye" read as one option or the other
+const SPEAK_KEEP=/^(?:informal|formal|female|male|plural|singular|polite|casual|packed|the fruit|here you go|masculine|feminine)$/i;   // parentheticals that change the meaning of the prompt stay
+const UNIT_NAMES={"fl oz":["fluid ounce","fluid ounces"],tbsp:["tablespoon","tablespoons"],tsp:["teaspoon","teaspoons"],mL:["milliliter","milliliters"],kg:["kilogram","kilograms"],oz:["ounce","ounces"],lb:["pound","pounds"],mm:["millimeter","millimeters"],cm:["centimeter","centimeters"],in:["inch","inches"],m:["meter","meters"],g:["gram","grams"],L:["liter","liters"]};
+const FRAC={"½":["half a","a half"],"¼":["a quarter of a","a quarter"],"¾":["three quarters of a","three quarters"],"⅓":["a third of a","a third"],"⅔":["two thirds of a","two thirds"]};
+const speakUnits=t=>t.replace(/(\d+)([½¼¾⅓⅔])/g,(m,n,f)=>n+" and "+FRAC[f][1]+" ")   // 3½ oz: "3 and a half ounces"
+  .replace(/([½¼¾⅓⅔])\s*(fl oz|tbsp|tsp|mL|kg|oz|lb|mm|cm|in|m|g|L)\b/g,(m,f,u)=>{ const n=UNIT_NAMES[u][0]; return FRAC[f][0]+(/^[aeiou]/.test(n)?"n ":" ")+n; })   // ½ lb: "half a pound"
+  .replace(/([½¼¾⅓⅔])\s*/g,(m,f)=>FRAC[f][0]+" ")
+  .replace(/°\s*F\b/g," degrees Fahrenheit").replace(/°\s*C\b/g," degrees Celsius")
+  .replace(/(\d+(?:\.\d+)?)\s*(fl oz|tbsp|tsp|mL|kg|oz|lb|mm|cm|in|m|g|L)\b/g,(m,n,u)=>n+" "+UNIT_NAMES[u][+n===1?0:1])
+  .replace(/\b(fl oz|tbsp|tsp|mL|kg|oz|lb|mm|cm|g|L)\b/g,(m,u)=>UNIT_NAMES[u][1]);
+function cleanSpeech(t,lang){
+  const foreign=!/^en/i.test(lang||"en");
+  t=String(t).replace(/\s*[(（]([^)）]*)[)）]/g,(m,x)=>SPEAK_KEEP.test(x.trim())?", "+x.trim():"")   // (n.) (v.) (1991) (not "parenti") (+ subjunctive) are dropped
+    .replace(/\s*[⇄↔→←]\s*/g," to ").replace(/\s*≈\s*/g," is about ").replace(/\s*=\s*/g," equals ").replace(/\s*×\s*/g," times ")
+    .replace(/(^|\s)\?(?=\s|$)/g,"$1how many")
+    .replace(/["“”]/g,"").replace(/…|\.{3}/g," ")
+    .replace(/^\d+\.\s+/,"");   // "35. John F. Kennedy": the list number isn't part of the name
+  t=foreign?t.split(/\s+\/\s+/)[0]:t.replace(/\s+\/\s+/g," or ");   // "Per favore / Per piacere": say the first; "Hello / Goodbye": say both
+  return t.replace(/\s+([?!.,;:])/g,"$1").replace(/\.\s*\./g,".").replace(/\s+/g," ").replace(/^[,.\s]+/,"").trim();
+}
 function speak(t,lang="ja-JP",rate=listenRate()){
   if(!("speechSynthesis" in window)){ toast("🔇 This browser can't speak"); return null; }
-  t=t.replace(/[0-9#*]\uFE0F?\u20E3/g,"").replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu,"").replace(/\s+/g," ").trim();   // don't read emojis aloud
+  t=cleanSpeech(t,lang).replace(/[0-9#*]\uFE0F?\u20E3/g,"").replace(/[\p{Regional_Indicator}\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu,"").replace(/\s+/g," ").trim();   // don't read emojis aloud
   if(!t) return null;
   const syn=speechSynthesis, u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=rate;
   const v=voiceFor(lang), voices=syn.getVoices();
@@ -2087,13 +2108,14 @@ const vcStat=t=>{ const e=document.getElementById("vcStat"); if(e) e.textContent
 const soundsOn=()=>vcScreen()?state.settings.cues!==false:!!state.settings.sound;
 function speechRow(d){   // speed, voice, and what is read aloud automatically. Works with 🎤 on or off
   return `<div class="row" style="justify-content:center;margin-top:12px;align-items:center">${lsel("spRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}${d.lang?`<span id="spVoiceBox" style="margin-left:8px"></span>`:""}</div>
-  <div class="row" style="justify-content:center;margin-top:8px;align-items:center;gap:8px"><button class="btn ghost small" id="spFront" style="flex:0 0 auto"></button><button class="btn ghost small" id="spBack" style="flex:0 0 auto"></button><button class="btn ghost small" id="spSnd" style="flex:0 0 auto"></button></div>${d.lang?`<div class="lstat" id="spVoiceNote" style="font-size:.85rem;padding:0 6px"></div>`:""}`;
+  <div class="row" style="justify-content:center;margin-top:8px;align-items:center;gap:8px"><button class="btn ghost small" id="spFront" style="flex:0 0 auto"></button><button class="btn ghost small" id="spBack" style="flex:0 0 auto"></button><button class="btn ghost small" id="spSnd" style="flex:0 0 auto"></button>${d.ordered?"":`<button class="btn ghost small" id="spRev" style="flex:0 0 auto"></button>`}</div>${d.lang?`<div class="lstat" id="spVoiceNote" style="font-size:.85rem;padding:0 6px"></div>`:""}`;
 }
 function speechLabels(){   // the switches show what applies to the card on screen right now
   const d=deckById(scr.deckId), f=document.getElementById("spFront"), b=document.getElementById("spBack"), n=document.getElementById("spSnd");
   if(f) f.textContent=`🔈 Read front: ${autoSide(d,curSay,"front")?"on":"off"}`;
   if(b) b.textContent=`🔈 Read answer: ${autoSide(d,curSay,"back")?"on":"off"}`;
   if(n) n.textContent=`🔔 Sounds: ${soundsOn()?"on":"off"}`;
+  const rv=document.getElementById("spRev"); if(rv) rv.textContent=`⇄ Reverse sides: ${P(d).reverse?"on":"off"}`;
 }
 const voiceNote=lang=>{   // always-visible: which voice is really being used, and whether it can change speed
   const v=voiceFor(lang), pre=(lang||"").slice(0,2);
@@ -2119,6 +2141,7 @@ function speechBind(){
   const sw=(id,key,side,onMsg,offMsg)=>{ const e=document.getElementById(id); if(e) e.onclick=()=>{ const d=deckById(scr.deckId); P(d)[key]=!autoSide(d,curSay,side); save(); speechLabels(); toast(P(d)[key]?onMsg:offMsg); }; };
   sw("spFront","rdFront","front","🔈 The front will be read aloud","The front stays silent");
   sw("spBack","rdBack","back","🔈 The answer will be read aloud","The answer stays silent");
+  const rv=document.getElementById("spRev"); if(rv) rv.onclick=()=>{ const d=deckById(scr.deckId); P(d).reverse=!P(d).reverse; save(); toast(P(d).reverse?"⇄ Back side shows first":"⇄ Front side shows first"); vcStop(); try{speechSynthesis.cancel();}catch(e){} render(); };
   const sn=document.getElementById("spSnd"); if(sn) sn.onclick=()=>{ if(vcScreen()) state.settings.cues=!soundsOn(); else state.settings.sound=!soundsOn(); save(); speechLabels(); toast(soundsOn()?"🔔 Sounds on":"🔕 Sounds off"); };
   speechLabels();
 }
@@ -2186,10 +2209,12 @@ const LISTEN_THINK=[1,2,3,4,5,6], LISTEN_GAP=[0,.5,1,1.5,2,3,4,6];
 const listenThink=()=>Math.min(6,state.settings.listenThink||3), listenGap=()=>{ const g=state.settings.listenGap; return g===undefined?.5:Math.min(6,g); };
 const lsel=(id,label,opts,cur,unit)=>`<label class="lsel">${label}<select id="${id}">${opts.map(v=>`<option value="${v}" ${v===cur?"selected":""}>${v}${unit}</option>`).join("")}</select></label>`;
 function listenSide(d,c,side){   // what to say, and in which language
-  if(d.ordered){ if(side==="back") return {t:c.a,l:"en-US"}; return {t:c.i===0?"Start":c.q,l:"en-US"}; }
-  const raw=side==="front"?c.q:c.a, text=(d.lang&&!d.sayWord)?raw.split("\n")[0]:raw.split("\n").join(". ");   // language decks: line 2 is romaji or a note, not for speaking
-  const foreign=d.lang&&!d.sayWord&&((side==="front")===(c.sayOn==="front"));
-  return {t:text,l:foreign?d.lang:"en-US"};
+  if(d.ordered){ const t=side==="back"?c.a:c.i===0?"Start":c.q; return {t:cleanSpeech(t,"en-US"),l:"en-US"}; }
+  const raw=side==="front"?c.q:c.a, one=d.lang&&!d.sayWord;   // language decks: line 2 is romaji or a note, not for speaking
+  const foreign=d.lang&&!d.sayWord&&((side==="front")===(c.sayOn==="front")), l=foreign?d.lang:"en-US";
+  let text=one?raw.split("\n")[0]:raw.split("\n").join(". ");
+  if(d.units) text=speakUnits(text);
+  return {t:cleanSpeech(text,l),l};
 }
 function listenCards(d){ const L=liveCards(d); return state.settings.listenAll?L:L.slice(0,P(d).unlocked); }
 function renderListen(){
