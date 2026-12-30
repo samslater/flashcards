@@ -1565,17 +1565,17 @@ const BUILTIN = [
   {id:"es4", name:"Spanish: 4th Grade", emoji:"🌮", ordered:false, lang:"es-MX", cards:ES4, builtin:true,
    note:"Days, months, weather, numbers to 100, school things, food, clothes, feelings and handy phrases. Tap 🔊 to hear it."},
   {id:"italian", name:"Italian", emoji:"🇮🇹", ordered:false, pool:true, defaultIn:true, lang:"it-IT", cards:IT, builtin:true,
-   note:"473 cards for someone past the basics: everyday phrases, food, travel, family, the body, time, then verbs (key present forms, irregular past participles, imperfect, future, conditional, the subjunctive and its triggers), connecting words, idioms and a few false friends. Nouns include il / la. Cards come in a shuffled order. Tap 🧺 Pick cards to scroll the list and 📚 shelve anything you already know cold. Tap ⇄ to go Italian → English."},
+   note:"473 cards for someone past the basics: everyday phrases, food, travel, family, the body, time, then verbs (key present forms, irregular past participles, imperfect, future, conditional, the subjunctive and its triggers), connecting words, idioms and a few false friends. Nouns include il / la. Cards come in a shuffled order. Tap 🧺 Pick cards to scroll the list and 📚 shelve anything you already know cold. Tap ⇄ Reverse sides while studying to go Italian → English."},
   {id:"vocab-adv", name:"Vocabulary Picker", emoji:"🧠", ordered:false, pool:true, defaultIn:true, lang:"en-US", sayWord:true, rare:VOCAB_RARE, cards:VOCAB, builtin:true,
    note:"544 words: useful ones a step above everyday, plus ✨ obscure but delightful ones. Each word has a simple respelling (capitals mark the stressed syllable) and a 🔊 button to hear it. Everything starts in your deck. Tap 🧺 Pick cards to scroll the list and 📚 shelve the words you don't want, or filter to just the obscure ones."},
   {id:"measures", name:"Kitchen Measures", emoji:"🥣", ordered:false, units:true, cards:MEASURES, builtin:true,
-   note:"Cooking conversions, roughly. Which units belong to US vs metric, then oz, lb, g, cups, pints, quarts, mL, inches, mm and oven temperatures. Numbers are rounded to be easy to remember. Tap ⇄ to flip direction (answer → question)."},
+   note:"Cooking conversions, roughly. Which units belong to US vs metric, then oz, lb, g, cups, pints, quarts, mL, inches, mm and oven temperatures. Numbers are rounded to be easy to remember. Tap ⇄ Reverse sides while studying to flip direction (answer → question)."},
   {id:"states", name:"US States A–Z", emoji:"🗽", ordered:true, items:STATES, builtin:true},
   {id:"presidents", name:"US Presidents", emoji:"🏛️", ordered:true, items:PRESIDENTS, builtin:true},
   {id:"japanese", name:"Japanese Basics", emoji:"🇯🇵", ordered:false, lang:"ja-JP", cards:JP, builtin:true,
-   note:"Kana only, no kanji. Tap ⇄ on the deck screen to flip direction (Japanese → English)."},
+   note:"Kana only, no kanji. Tap ⇄ Reverse sides while studying to flip direction (Japanese → English)."},
   {id:"japanese-sentences", name:"Japanese Sentences", emoji:"🗾", ordered:false, lang:"ja-JP", cards:JP_SENT, builtin:true,
-   note:"Very short sentences using the Basics vocab. Kana only. The 🔍 line on the back is a word-by-word translation: [topic] = は (wa), [subj] = が (ga), [obj] = を (o), [?] = か (ka), and です (desu) = is. Tap ⇄ to go Japanese → English."}
+   note:"Very short sentences using the Basics vocab. Kana only. The 🔍 line on the back is a word-by-word translation: [topic] = は (wa), [subj] = が (ga), [obj] = を (o), [?] = か (ka), and です (desu) = is. Tap ⇄ Reverse sides while studying to go Japanese → English."}
 ];
 
 /* ================= State & storage ================= */
@@ -1854,8 +1854,11 @@ function tick(){
   if(parts.length) requestAnimationFrame(tick); else { running=false; cx.clearRect(0,0,cv.width,cv.height); }
 }
 let ac;
+// Per-deck settings: each deck remembers its own speed, voice, match, sounds, think time and so on. A deck that has never set one uses the old global value.
+const ds=k=>{ try{ const d=scr&&scr.deckId&&deckById(scr.deckId), v=d&&P(d).set&&P(d).set[k]; return v!==undefined?v:state.settings[k]; }catch(e){ return state&&state.settings?state.settings[k]:undefined; } };
+const setDs=(k,v)=>{ const d=scr&&scr.deckId&&deckById(scr.deckId); if(d) (P(d).set||(P(d).set={}))[k]=v; else state.settings[k]=v; save(); };
 function tone(f,t=.12,type="sine",when=0,vol=.14,force=false){
-  if(((force||vcScreen())?state.settings.cues===false:!state.settings.sound)) return;   // on the voice screens every sound follows the 🔔 Sounds switch (cues); elsewhere it is the game-sound setting
+  if(((force||vcScreen())?ds("cues")===false:!ds("sound"))) return;   // on the voice screens every sound follows the 🔔 Sounds switch (cues); elsewhere it is the game-sound setting
   try{
     ac = ac || new (window.AudioContext||window.webkitAudioContext)();
     const o=ac.createOscillator(), g=ac.createGain(), s=ac.currentTime+when;
@@ -1983,7 +1986,6 @@ function renderDeck(){
     <div class="panel"><h3>Cards</h3><div class="legend">${legend}</div><div class="chips">${chips}</div></div>
     ${shelf.length?`<div class="panel"><h3>📚 Shelf (${shelf.length})</h3><div class="small" style="color:#7a76a0;font-weight:600">Cards you've set aside. Tap one to put it back in the deck.</div><div class="chips">${shelf.map(c=>`<button class="chip" data-restore="${c.i}">↩️ ${esc(d.cards[c.i][0])}</button>`).join("")}</div></div>`:""}
     <div class="row">
-      ${!d.ordered?`<button class="btn ghost small" id="bRev">⇄ Direction: ${p.reverse?"back → front":"front → back"}</button>`:""}
       <span id="dkRateBox">${lsel("dkRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}</span>
       ${d.ordered?"":`<button class="btn ghost small" id="bReport">💾 Save &amp; load</button>`}
       <button class="btn ghost small" id="bSet">🎚️ Set my progress</button>
@@ -1997,8 +1999,7 @@ function renderDeck(){
   if(d.ordered) $("#bStreak").onclick=()=>startStreak(d);
   const bf=$("#bFocus"); if(bf) bf.onclick=()=>go("practice",{deckId:d.id,sessionStreak:0,focus:"review"});
   const bm=$("#bFocusM"); if(bm) bm.onclick=()=>go("practice",{deckId:d.id,sessionStreak:0,focus:"missed"});
-  if(!d.ordered) $("#bRev").onclick=()=>{ p.reverse=!p.reverse; save(); renderDeck(); };
-  $("#dkRate").onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); };
+  $("#dkRate").onchange=e=>{ setDs("listenRate",+e.target.value); save(); e.target.blur(); };
   if(!d.ordered){
     $("#bPick").onclick=()=>go("picker",{deckId:d.id});
     $("#bReport").onclick=saveLoadModal;
@@ -2070,9 +2071,9 @@ const vcGood=()=>{ vc.cued=true; tone(880,.12,"sine",0,.2,true); tone(1318,.22,"
 const vcBad=(when=0)=>{ vc.cued=true; tone(260,.18,"sawtooth",when,.1,true); tone(190,.26,"sawtooth",when+.14,.1,true); };   // wrong: a low buzz
 const vcLate=()=>{ vcGood(); vcBad(.55); };   // you said it, but only after flipping: ding, then the miss buzz
 const vcWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",i*.1,.16,true));
-const voiceMatchOn=()=>state.settings.voiceMatch!==false;
+const voiceMatchOn=()=>ds("voiceMatch")!==false;
 const vc={tok:0,pending:null,phase:null};
-const voiceOn=()=>!!(SR&&state.settings.voice);
+const voiceOn=()=>!!(SR&&ds("voice"));
 const vcScreen=()=>voiceOn()&&(scr.name==="practice"||scr.name==="streak");
 function vcStop(){ vc.tok++; vc.phase=null; vc.cued=false; const f=vc.pending; vc.pending=null; f&&f(null); }
 async function micTrack(){   // the microphone picked in the 🎙️ menu, or null for the browser's default
@@ -2105,7 +2106,7 @@ function vcSay(text,lang){
   });
 }
 const vcStat=t=>{ const e=document.getElementById("vcStat"); if(e) e.textContent=t||""; };
-const soundsOn=()=>vcScreen()?state.settings.cues!==false:!!state.settings.sound;
+const soundsOn=()=>vcScreen()?ds("cues")!==false:!!ds("sound");
 function speechRow(d){   // speed, voice, and what is read aloud automatically. Works with 🎤 on or off
   return `<div class="row" style="justify-content:center;margin-top:12px;align-items:center">${lsel("spRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}${d.lang?`<span id="spVoiceBox" style="margin-left:8px"></span>`:""}</div>
   <div class="row" style="justify-content:center;margin-top:8px;align-items:center;gap:8px"><button class="btn ghost small" id="spFront" style="flex:0 0 auto"></button><button class="btn ghost small" id="spBack" style="flex:0 0 auto"></button><button class="btn ghost small" id="spSnd" style="flex:0 0 auto"></button>${d.ordered?"":`<button class="btn ghost small" id="spRev" style="flex:0 0 auto"></button>`}</div>${d.lang?`<div class="lstat" id="spVoiceNote" style="font-size:.85rem;padding:0 6px"></div>`:""}`;
@@ -2124,7 +2125,7 @@ const voiceNote=lang=>{   // always-visible: which voice is really being used, a
   return `🗣️ Using ${v.name} (${v.localService?"on this device":"online"}). If speed doesn't change, try another voice in the menu.`;
 };
 function speechBind(){
-  const r=document.getElementById("spRate"); if(r) r.onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur(); if(vc.phase==="speak") vcStart(); else if(curSay&&!vcScreen()) autoSay(); };   // re-read the current line at the new speed
+  const r=document.getElementById("spRate"); if(r) r.onchange=e=>{ setDs("listenRate",+e.target.value); save(); e.target.blur(); if(vc.phase==="speak") vcStart(); else if(curSay&&!vcScreen()) autoSay(); };   // re-read the current line at the new speed
   const box=document.getElementById("spVoiceBox");
   if(box&&window.speechSynthesis){   // which voice speaks the deck's language. Online voices can't change speed, so they are flagged
     const fill=()=>{
@@ -2142,10 +2143,10 @@ function speechBind(){
   sw("spFront","rdFront","front","🔈 The front will be read aloud","The front stays silent");
   sw("spBack","rdBack","back","🔈 The answer will be read aloud","The answer stays silent");
   const rv=document.getElementById("spRev"); if(rv) rv.onclick=()=>{ const d=deckById(scr.deckId); P(d).reverse=!P(d).reverse; save(); toast(P(d).reverse?"⇄ Back side shows first":"⇄ Front side shows first"); vcStop(); try{speechSynthesis.cancel();}catch(e){} render(); };
-  const sn=document.getElementById("spSnd"); if(sn) sn.onclick=()=>{ if(vcScreen()) state.settings.cues=!soundsOn(); else state.settings.sound=!soundsOn(); save(); speechLabels(); toast(soundsOn()?"🔔 Sounds on":"🔕 Sounds off"); };
+  const sn=document.getElementById("spSnd"); if(sn) sn.onclick=()=>{ if(vcScreen()) setDs("cues",!soundsOn()); else setDs("sound",!soundsOn()); speechLabels(); toast(soundsOn()?"🔔 Sounds on":"🔕 Sounds off"); };
   speechLabels();
 }
-function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${state.settings.voice?"on":"off"}</button><span id="vcRateBox" style="display:${state.settings.voice?"inline-flex":"none"};align-items:center"><span id="vcMicBox"></span><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
+function vcBtn(){ return SR?`<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn ghost small" id="vcBtn" style="flex:0 0 auto">🎤 Voice: ${ds("voice")?"on":"off"}</button><span id="vcRateBox" style="display:${ds("voice")?"inline-flex":"none"};align-items:center"><span id="vcMicBox"></span><button class="btn ghost small" id="vcMatch" style="flex:0 0 auto;margin-left:8px">🎯 Match answers: ${voiceMatchOn()?"on":"off"}</button></span></div><div class="lstat" id="vcStat"></div>`:""; }
 function vcBind(){
   const b=document.getElementById("vcBtn"); if(!b) return;
   const micFill=async()=>{
@@ -2157,12 +2158,12 @@ function vcBind(){
     const sel=document.getElementById("vcMic"); if(sel) sel.onchange=e=>{ state.settings.micPick=e.target.value; save(); e.target.blur(); toast(e.target.value?"🎙️ Using that mic. If it still hears the wrong one, your browser can't switch mics":"🎙️ Using the browser's default mic"); if(vc.phase) vcStart(); };
   };
   micFill(); if(navigator.mediaDevices) navigator.mediaDevices.ondevicechange=micFill;
-  const vm=document.getElementById("vcMatch"); vm.onclick=()=>{ state.settings.voiceMatch=!voiceMatchOn(); save(); vm.textContent=`🎯 Match answers: ${voiceMatchOn()?"on":"off"}`; toast(voiceMatchOn()?"🎯 Say the answer and it marks you right":"Matching off: flip, then say yes or no"); };
+  const vm=document.getElementById("vcMatch"); vm.onclick=()=>{ setDs("voiceMatch",!voiceMatchOn()); vm.textContent=`🎯 Match answers: ${voiceMatchOn()?"on":"off"}`; toast(voiceMatchOn()?"🎯 Say the answer and it marks you right":"Matching off: flip, then say yes or no"); };
   b.onclick=async()=>{
     if(scr.busy) return;
-    const on=!state.settings.voice;
+    const on=!ds("voice");
     if(on){ try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(t=>t.stop()); }catch(e){ toast("🎤 Microphone is blocked. Allow it in the site settings"); return; } }
-    state.settings.voice=on; save(); b.textContent=`🎤 Voice: ${on?"on":"off"}`; document.getElementById("vcRateBox").style.display=on?"inline-flex":"none"; speechLabels(); if(on) micFill();
+    setDs("voice",on); b.textContent=`🎤 Voice: ${on?"on":"off"}`; document.getElementById("vcRateBox").style.display=on?"inline-flex":"none"; speechLabels(); if(on) micFill();
     if(on){ toast("🎤 Say “answer”, then “yes” or “no”"); vcStart(); } else { vcStop(); try{speechSynthesis.cancel();}catch(e){} vcStat(""); }
   };
 }
@@ -2172,7 +2173,7 @@ async function vcStart(){   // called after every Practice / Run card is drawn
   const d=deckById(scr.deckId), c=cardsOf(d)[scr.name==="practice"?scr.cur:scr.idx];
   if(!c||scr.busy) return;
   if(scr.vcAnnounce){ const m=scr.vcAnnounce; scr.vcAnnounce=null; vcStat("🔥 "+m); vcWin(); await vcSay(m,"en-US"); if(!live()) return; }
-  const fail=r=>{ if(typeof r==="string"&&r.startsWith("error")){ state.settings.voice=false; save(); const b=document.getElementById("vcBtn"); if(b) b.textContent="🎤 Voice: off"; vcStat(""); toast("🎤 Can't use the microphone. Voice turned off"); return true; } return false; };
+  const fail=r=>{ if(typeof r==="string"&&r.startsWith("error")){ setDs("voice",false); const b=document.getElementById("vcBtn"); if(b) b.textContent="🎤 Voice: off"; vcStat(""); toast("🎤 Can't use the microphone. Voice turned off"); return true; } return false; };
   if(!scr.flipped){
     if(autoSide(d,c,"front")){ const f=listenSide(d,c,"front"); vc.phase="speak"; vcStat("🔈 Listen…"); await vcSay(f.t,f.l); if(!live()) return; }
     const lang=listenSide(d,c,"back").l, forms=voiceMatchOn()?answerForms(c,lang):[];
@@ -2204,9 +2205,9 @@ async function vcStart(){   // called after every Practice / Run card is drawn
 
 /* ================= Listen (hands-free auto-play: read front, think, read back) ================= */
 const LISTEN_RATE=[.6,.75,.85,1,1.15,1.3,1.5,1.75,2];
-const listenRate=()=>(state&&state.settings&&state.settings.listenRate)||.85;
+const listenRate=()=>ds("listenRate")||.85;
 const LISTEN_THINK=[1,2,3,4,5,6], LISTEN_GAP=[0,.5,1,1.5,2,3,4,6];
-const listenThink=()=>Math.min(6,state.settings.listenThink||3), listenGap=()=>{ const g=state.settings.listenGap; return g===undefined?.5:Math.min(6,g); };
+const listenThink=()=>Math.min(6,ds("listenThink")||3), listenGap=()=>{ const g=ds("listenGap"); return g===undefined?.5:Math.min(6,g); };
 const lsel=(id,label,opts,cur,unit)=>`<label class="lsel">${label}<select id="${id}">${opts.map(v=>`<option value="${v}" ${v===cur?"selected":""}>${v}${unit}</option>`).join("")}</select></label>`;
 function listenSide(d,c,side){   // what to say, and in which language
   if(d.ordered){ const t=side==="back"?c.a:c.i===0?"Start":c.q; return {t:cleanSpeech(t,"en-US"),l:"en-US"}; }
@@ -2216,13 +2217,13 @@ function listenSide(d,c,side){   // what to say, and in which language
   if(d.units) text=speakUnits(text);
   return {t:cleanSpeech(text,l),l};
 }
-function listenCards(d){ const L=liveCards(d); return state.settings.listenAll?L:L.slice(0,P(d).unlocked); }
+function listenCards(d){ const L=liveCards(d); return ds("listenAll")?L:L.slice(0,P(d).unlocked); }
 function renderListen(){
   const d=deckById(scr.deckId), cs=listenCards(d), S=state.settings;
   if(!cs.length){ toast("No cards to listen to yet"); return go("deck",{deckId:d.id}); }
   scr.i=Math.max(0,Math.min(scr.i||0,cs.length-1)); scr.gen=(scr.gen||0)+1; scr.playing=false;
   try{speechSynthesis.cancel();}catch(e){}
-  const think=listenThink(), plain=d.ordered&&S.listenList;
+  const think=listenThink(), plain=d.ordered&&ds("listenList");
   app.innerHTML=`${topbar(d,"Listen","listen")}
     <div class="meter"><small id="lCount"></small></div>
     <div id="stage" class="listen"></div>
@@ -2235,8 +2236,8 @@ function renderListen(){
       ${d.ordered?`<button class="btn ghost small" id="lStyle">📜 Style: ${plain?"just read the list":"quiz me"}</button>`:""}
       ${lsel("lRate","🗣️ Speed",LISTEN_RATE,listenRate(),"×")}
       ${lsel("lThink",plain?"⏱ Pause between":"⏱ Think time",plain?LISTEN_GAP:LISTEN_THINK,plain?listenGap():think," s")}
-      <button class="btn ghost small" id="lLoop">🔁 Loop: ${S.listenLoop?"on":"off"}</button>
-      <button class="btn ghost small" id="lAll">🃏 Cards: ${S.listenAll?"whole deck":"unlocked"}</button></div>`;
+      <button class="btn ghost small" id="lLoop">🔁 Loop: ${ds("listenLoop")?"on":"off"}</button>
+      <button class="btn ghost small" id="lAll">🃏 Cards: ${ds("listenAll")?"whole deck":"unlocked"}</button>${d.ordered?"":`<button class="btn ghost small" id="lRev">⇄ Reverse sides: ${P(d).reverse?"on":"off"}</button>`}</div>`;
   bindBack(d); bindInfo("listen");
   const me=scr;
   const $i=id=>document.getElementById(id);
@@ -2258,7 +2259,7 @@ function renderListen(){
       const c=cs[me.i], think=listenThink()*1000;
       if(plain){   // clean list: just read each item straight through
         show(true); stat("🔈 Listen…"); const t=listenSide(d,c,"back"); await say(t.t,t.l); if(!live()) return; await wait(listenGap()*1000); if(!live()) return;
-        if(me.i<cs.length-1) me.i++; else if(state.settings.listenLoop) me.i=0; else { me.gen++; setPlay(false); me.i=0; stat("🎉 That's the whole list. Press play to hear it again."); toast("🎧 Finished!"); return; }
+        if(me.i<cs.length-1) me.i++; else if(ds("listenLoop")) me.i=0; else { me.gen++; setPlay(false); me.i=0; stat("🎉 That's the whole list. Press play to hear it again."); toast("🎧 Finished!"); return; }
         continue;
       }
       show(false); stat("🔈 Listen…");
@@ -2269,7 +2270,7 @@ function renderListen(){
       // a hook for later: this is where a ✅ / ❌ answer could be collected before moving on
       await wait(Math.max(800,think*.3)); if(!live()) return;
       if(me.i<cs.length-1) me.i++;
-      else if(state.settings.listenLoop) me.i=0;
+      else if(ds("listenLoop")) me.i=0;
       else { me.gen++; setPlay(false); me.i=0; stat("🎉 That's the whole set. Press play to hear it again."); toast("🎧 Finished!"); return; }
     }
   }
@@ -2278,12 +2279,13 @@ function renderListen(){
     me.i=Math.max(0,Math.min(cs.length-1,me.i+n)); show(plain); bar(0); if(was) play(); else { setPlay(false); stat(""); } };
   me.toggle=()=>me.playing?pause():play(); me.jump=jump;
   $i("lPlay").onclick=me.toggle; $i("lPrev").onclick=()=>jump(-1); $i("lNext").onclick=()=>jump(1);
-  if(d.ordered) $i("lStyle").onclick=()=>{ state.settings.listenList=!state.settings.listenList; save(); renderListen(); };
-  $i("lRate").onchange=e=>{ state.settings.listenRate=+e.target.value; save(); e.target.blur();
+  if(d.ordered) $i("lStyle").onclick=()=>{ setDs("listenList",!ds("listenList")); renderListen(); };
+  $i("lRate").onchange=e=>{ setDs("listenRate",+e.target.value); save(); e.target.blur();
     if(me.playing){ try{speechSynthesis.cancel();}catch(x){} play(); } };   // restart the current card at the new speed
-  $i("lThink").onchange=e=>{ if(plain) state.settings.listenGap=+e.target.value; else state.settings.listenThink=+e.target.value; save(); e.target.blur(); };
-  $i("lLoop").onclick=()=>{ state.settings.listenLoop=!state.settings.listenLoop; save(); $i("lLoop").textContent=`🔁 Loop: ${state.settings.listenLoop?"on":"off"}`; };
-  $i("lAll").onclick=()=>{ state.settings.listenAll=!state.settings.listenAll; save(); scr.i=0; renderListen(); };
+  $i("lThink").onchange=e=>{ if(plain) setDs("listenGap",+e.target.value); else setDs("listenThink",+e.target.value); e.target.blur(); };
+  $i("lLoop").onclick=()=>{ setDs("listenLoop",!ds("listenLoop")); $i("lLoop").textContent=`🔁 Loop: ${ds("listenLoop")?"on":"off"}`; };
+  const lr=$i("lRev"); if(lr) lr.onclick=()=>{ P(d).reverse=!P(d).reverse; save(); scr.i=Math.min(scr.i,cs.length-1); renderListen(); };
+  $i("lAll").onclick=()=>{ setDs("listenAll",!ds("listenAll")); scr.i=0; renderListen(); };
   show(plain); stat("Press ▶ Play to start");
 }
 
