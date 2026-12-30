@@ -2210,7 +2210,7 @@ const listenThink=()=>Math.min(6,state.settings.listenThink||3), listenGap=()=>{
 const lsel=(id,label,opts,cur,unit)=>`<label class="lsel">${label}<select id="${id}">${opts.map(v=>`<option value="${v}" ${v===cur?"selected":""}>${v}${unit}</option>`).join("")}</select></label>`;
 function listenSide(d,c,side){   // what to say, and in which language
   if(d.ordered){ const t=side==="back"?c.a:c.i===0?"Start":c.q; return {t:cleanSpeech(t,"en-US"),l:"en-US"}; }
-  const raw=side==="front"?c.q:c.a, one=d.lang&&!d.sayWord;   // language decks: line 2 is romaji or a note, not for speaking
+  const raw=side==="front"?c.q:c.a, one=!!d.lang;   // line 2 is romaji, a note or (vocab) the example sentence: never spoken
   const foreign=d.lang&&!d.sayWord&&((side==="front")===(c.sayOn==="front")), l=foreign?d.lang:"en-US";
   let text=one?raw.split("\n")[0]:raw.split("\n").join(". ");
   if(d.units) text=speakUnits(text);
