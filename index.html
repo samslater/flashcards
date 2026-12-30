@@ -2294,13 +2294,18 @@ function pickCard(d,avoid,focus){
   const due=(scr.retry||[]).filter(r=>r.at<=scr.n && r.i!==avoid && unl.includes(r.i)).sort((a,b)=>a.at-b.at)[0];
   if(due){ scr.retry=scr.retry.filter(r=>r!==due); return due.i; }
   const learn=unl.filter(i=>!isMastered(d,i)), mast=unl.filter(i=>isMastered(d,i));
-  let pool = learn.length && (!mast.length || Math.random()<.8) ? learn : (mast.length?mast:learn);
+  let pool = learn.length && (!mast.length || Math.random()<.9) ? learn : (mast.length?mast:learn);   // 9 in 10 cards come from what you haven't mastered
   let f=pool.filter(i=>i!==avoid);
   // the only card left to learn is the one just shown: if you got it right, go again; if you missed it, a mastered card fills the gap until its retry is due
   if(!f.length && pool===learn && avoid!=null && !C(d,avoid).lm) f=[avoid];
   if(!f.length) f=unl.filter(i=>i!==avoid);
   if(!f.length) f=[avoid];
-  return pick(f);
+  if(pool!==learn) return pick(f);
+  // among cards still being learned, brand-new ones are shown most (weight 4), then ones you last missed (2), then the rest (1)
+  const wt=i=>{ const c=P(d).cards[i]; return !c||!(c.ok||c.miss) ? 4 : c.lm ? 2 : 1; };
+  let r=Math.random()*f.reduce((t,i)=>t+wt(i),0);
+  for(const i of f){ r-=wt(i); if(r<0) return i; }
+  return f[f.length-1];
 }
 // "To review" = every unlocked card that isn't mastered yet (new, missed or still growing)
 // "Missed" = unlocked cards whose most recent answer, in ANY mode, was a miss (c.lm)
