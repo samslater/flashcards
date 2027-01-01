@@ -1674,13 +1674,22 @@ function restoreCard(d,i){ setPick(d,cardKey(d,i),"in"); }
 
 const readFront = d => { const v=P(d).readFront; return v===undefined ? !!d.readFrontDefault : v; };
 function cardsOf(d){ const L=cardsOf0(d); L.forEach(c=>{ c.lvl=levelOf(d,c.i); c.fs=listenSide(d,c,"front"); c.bs=listenSide(d,c,"back"); }); return L; }   // fs / bs: what each side says aloud, for its 🔊 icon
+// Hide the vocab word inside its example sentence (also its endings: abdicate → abdicated, mitigate → mitigating)
+function blankWord(sent,front){
+  const w=String(front).replace(/\s*\([^)]*\)\s*$/,"").trim().toLowerCase();
+  for(let k=w.length;k>=Math.max(Math.min(4,w.length),w.length-4);k--){
+    const re=new RegExp("\\b"+w.slice(0,k).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[\\p{L}'’-]*","giu");
+    if(re.test(sent)) return sent.replace(re,"_____");
+  }
+  return sent;
+}
 function cardsOf0(d){
   if(d.ordered) return d.items.map((it,i)=>({i, q:i?d.items[i-1]:"🏁 START", a:it, label:"What comes next?",
     seq:[...(i<3?["🏁 START"]:[]), ...d.items.slice(Math.max(0,i-3),i)]}));
   const rev = P(d).reverse;
   return d.cards.map(([f,b,g,pr],i)=>{
     const [def,...ex]=String(b).split("\n");
-    const c = rev ? (d.sayWord ? {i,q:def,a:[f,...ex].join("\n"),label:"Which word? 🤔"} : {i,q:b,a:f,label:"Recall it 🤔"}) : {i,q:f,a:b,label:"Recall it 🤔"};   // vocab reversed: the example sentence would give the word away, so it waits on the back
+    const c = rev ? (d.sayWord ? {i,q:[def,...ex.map(e=>blankWord(e,f))].join("\n"),a:[f,...ex].join("\n"),label:"Which word? 🤔"} : {i,q:b,a:f,label:"Recall it 🤔"}) : {i,q:f,a:b,label:"Recall it 🤔"};   // vocab reversed: the example sentence is shown with the word blanked out; the full sentence is on the back
     if(g) c.gloss=g;
     if(d.lang){
       if(d.sayWord){ c.sayOn = rev?"back":"front"; c.say = f.replace(/\s*\([^)]*\)\s*$/,""); }   // the English word itself (front)
