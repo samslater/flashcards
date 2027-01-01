@@ -2342,7 +2342,14 @@ function pickCard(d,avoid,focus){
   const p=P(d), unl=focus==="missed" ? missedList(d) : focus ? reviewList(d) : liveCards(d).slice(0,p.unlocked).map(c=>c.i);
   // a card you just missed comes back after ~3 other cards
   const due=(scr.retry||[]).filter(r=>r.at<=scr.n && r.i!==avoid && unl.includes(r.i)).sort((a,b)=>a.at-b.at)[0];
-  if(due){ scr.retry=scr.retry.filter(r=>r!==due); return due.i; }
+  const seen=i=>{ const k=Math.max(0,Math.min(3,unl.length-2)); scr.recent=k?[...(scr.recent||[]),i].slice(-k):[]; return i; };   // remember the last few cards so they don't come straight back
+  if(due){ scr.retry=scr.retry.filter(r=>r!==due); return seen(due.i); }
+  if(!focus){   // 🎯 All: every unlocked card is fair game, new, still-learning and mastered alike
+    let f=unl.filter(i=>i!==avoid&&!(scr.recent||[]).includes(i));
+    if(!f.length) f=unl.filter(i=>i!==avoid);
+    if(!f.length) f=[avoid];
+    return seen(pick(f));
+  }
   const learn=unl.filter(i=>!isMastered(d,i)), mast=unl.filter(i=>isMastered(d,i));
   let pool = learn.length && (!mast.length || Math.random()<.9) ? learn : (mast.length?mast:learn);   // 9 in 10 cards come from what you haven't mastered
   let f=pool.filter(i=>i!==avoid);
