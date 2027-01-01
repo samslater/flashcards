@@ -1720,7 +1720,7 @@ const MODE_INFO = {
   practice: {emoji:"🎯", name:"Practice", short:()=>`Cards come up in random order. Get one right ${state.settings.mastery} times in a row to master it.`,
     long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
       <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
-      <ul><li><b>🎤 Answer by voice</b> (Chrome works best) makes it hands-free. It reads the question, you say the answer, and if it matches it marks you ✅ and moves on. To flip instead, say “answer” (or “ready”, “okay”, “next”, “I don't know”) or tap the card. It then reads the answer and listens for “yes” or “no”. Japanese cards use Japanese commands (こたえ, はい, いいえ). Everything else is under <b>⚙️ Options</b> below the card: what to read aloud, speed, voice, sounds, and whether to check your spoken answer. Options are saved for each deck. It needs the microphone and an internet connection.</li><li>If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>Cards you haven't mastered show up most; mastered ones sneak back now and then so you don't forget them.</li><li>The switch at the top: <b>🎯 All</b> mixes your unmastered cards with a few mastered ones so you don't forget them. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
+      <ul><li><b>🎤 Answer by voice</b> (Chrome works best) makes it hands-free. It reads the question, you say the answer, and if it matches it marks you ✅ and moves on. To flip instead, say “answer” (or “ready”, “okay”, “next”, “I don't know”) or tap the card. It then reads the answer and listens for “yes” or “no”. Japanese cards use Japanese commands (こたえ, はい, いいえ). Everything else is under <b>⚙️ Options</b> below the card: what to read aloud, speed, voice, sounds, and whether to check your spoken answer. Options are saved for each deck. It needs the microphone and an internet connection.</li><li>If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>The switch at the top: <b>🎯 All</b> mixes cards you're still learning with mastered ones (40% mastered by default; change it with <b>Mix in mastered cards</b> in ⚙️ Options). Mastered cards take turns so each comes round equally. <b>⭐ Mastered</b> practices only cards you've already mastered, with no new ones. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
   picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
     long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
       <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
@@ -2156,6 +2156,7 @@ function optsBody(d,scrn){
     h+=orow(plain?"Pause between":"Think time",plain?osel("gap",LISTEN_GAP.map(v=>[v,v+" s"]),listenGap()):osel("think",LISTEN_THINK.map(v=>[v,v+" s"]),listenThink()));
     h+=orow("Loop",onOff("loop",ds("listenLoop")));
   } else {
+    if(scrn==="practice") h+=orow("Mix in mastered cards",osel("mix",[0,10,20,30,40,50,60,70,80,90,100].map(v=>[v,`${v}% mastered · ${100-v}% review`]),ds("mix")===undefined?40:ds("mix")),"In 🎯 All. 100% = only mastered cards, 0% = only cards to review",true);
     h+=orow("Read the question aloud",onOff("rdFront",autoSide(d,curSay,"front")));
     h+=orow("Read the answer aloud",onOff("rdBack",autoSide(d,curSay,"back")));
   }
@@ -2199,6 +2200,7 @@ function optsBind(scrn){
       case "rdBack": P(d).rdBack=val==="on"; save(); toast(val==="on"?"🔈 The answer will be read aloud":"The answer stays silent"); break;
       case "snd": setDs(vcScreen()?"cues":"sound",val==="on"); toast(val==="on"?"🔔 Sounds on":"🔕 Sounds off"); break;
       case "rate": setDs("listenRate",+val); if(vc.phase==="speak") vcStart(); else if(curSay&&!vcScreen()) autoSay(); break;
+      case "mix": setDs("mix",+val); toast(`🎯 All: ${val}% mastered, ${100-val}% review`); break;
       case "think": setDs("listenThink",+val); break;
       case "gap": setDs("listenGap",+val); break;
       case "loop": setDs("listenLoop",val==="on"); break;
@@ -2339,7 +2341,7 @@ function renderListen(){
 
 /* ================= Practice (random, mastery) ================= */
 function pickCard(d,avoid,focus){
-  const p=P(d), unl=focus==="missed" ? missedList(d) : focus ? reviewList(d) : liveCards(d).slice(0,p.unlocked).map(c=>c.i);
+  const p=P(d), unl=focus==="missed" ? missedList(d) : focus==="mastered" ? masteredList(d) : focus ? reviewList(d) : liveCards(d).slice(0,p.unlocked).map(c=>c.i);
   // a card you just missed comes back after ~3 other cards
   const due=(scr.retry||[]).filter(r=>r.at<=scr.n && r.i!==avoid && unl.includes(r.i)).sort((a,b)=>a.at-b.at)[0];
   const seen=i=>{ const k=Math.max(0,Math.min(3,unl.length-2)); scr.recent=k?[...(scr.recent||[]),i].slice(-k):[]; return i; };   // remember the last few cards so they don't come straight back
@@ -2347,17 +2349,21 @@ function pickCard(d,avoid,focus){
   // among cards still being learned, brand-new ones are shown most (weight 4), then ones you last missed (2), then the rest (1)
   const wt=i=>{ const c=P(d).cards[i]; return !c||!(c.ok||c.miss) ? 4 : c.lm ? 2 : 1; };
   const wpick=f=>{ let r=Math.random()*f.reduce((t,i)=>t+wt(i),0); for(const i of f){ r-=wt(i); if(r<0) return i; } return f[f.length-1]; };
-  if(!focus){   // 🎯 All: 60% cards still being learned (new and missed ones lean first), 40% mastered cards, rotated so each comes round equally
+  const nextMastered=(mastA,avoid,rec)=>{   // mastered cards take turns: a shuffled round of all of them, each once
+    let q=(scr.mastQ||[]).filter(i=>mastA.includes(i));
+    if(!q.length){   // a fresh round; don't open it with a card just shown
+      q=mastA.slice().sort(()=>Math.random()-.5);
+      const k=q.findIndex(i=>i!==avoid&&!rec.includes(i)); if(k>0) q.unshift(q.splice(k,1)[0]);
+    }
+    if(q.length>1&&q[0]===avoid) q.push(q.shift());
+    const i=q.shift(); scr.mastQ=q; return i;
+  };
+  if(focus==="mastered") return seen(nextMastered(unl,avoid,scr.recent||[]));   // ⭐ Mastered: only cards you've already mastered, no new ones
+  if(!focus){   // 🎯 All: by default 60% cards still being learned (new and missed ones lean first), 40% mastered, which take turns (the mix is a setting)
     const learnA=unl.filter(i=>!isMastered(d,i)), mastA=unl.filter(i=>isMastered(d,i)), rec=scr.recent||[];
     const lf=learnA.filter(i=>i!==avoid);
-    if(mastA.length&&(!lf.length||Math.random()<.4)){
-      let q=(scr.mastQ||[]).filter(i=>mastA.includes(i));
-      if(!q.length){   // a fresh shuffled round of every mastered card; don't open it with one just shown
-        q=mastA.slice().sort(()=>Math.random()-.5);
-        const k=q.findIndex(i=>i!==avoid&&!rec.includes(i)); if(k>0) q.unshift(q.splice(k,1)[0]);
-      }
-      if(q.length>1&&q[0]===avoid) q.push(q.shift());
-      const i=q.shift(); scr.mastQ=q; return seen(i);
+    if(mastA.length&&(!lf.length||Math.random()<(ds("mix")===undefined?40:ds("mix"))/100)){
+      return seen(nextMastered(mastA,avoid,rec));
     }
     let f=learnA.filter(i=>i!==avoid&&!rec.includes(i));
     if(!f.length) f=learnA.filter(i=>i!==avoid);
@@ -2376,6 +2382,7 @@ function pickCard(d,avoid,focus){
 // "To review" = every unlocked card that isn't mastered yet (new, missed or still growing)
 // "Missed" = unlocked cards whose most recent answer, in ANY mode, was a miss (c.lm)
 const missedList = d => { const p=P(d); return liveCards(d).slice(0,p.unlocked).map(c=>c.i).filter(i=>p.cards[i]&&p.cards[i].lm); };
+const masteredList = d => liveCards(d).slice(0,P(d).unlocked).map(c=>c.i).filter(i=>isMastered(d,i));
 const reviewList = d => liveCards(d).slice(0,P(d).unlocked).map(c=>c.i).filter(i=>!isMastered(d,i));
 const streakReady = d => d.ordered && !P(d).cleared && masteredCount(d)===P(d).unlocked;
 function renderPractice(){
@@ -2383,12 +2390,13 @@ function renderPractice(){
   if(!liveCards(d).length){ toast("No cards to practice"); return go("deck",{deckId:d.id}); }
   if(scr.focus==="missed" && !missedList(d).length){ scr.focus="review"; scr.cur=null; toast("🥀 No missed cards left. On to the rest of your review cards"); }
   if(scr.focus==="review" && !reviewList(d).length){ scr.focus=false; scr.cur=null; toast("🎉 All caught up! Back to all cards"); confetti(120); sfx("win"); }
+  if(scr.focus==="mastered" && !masteredList(d).length){ scr.focus=false; scr.cur=null; toast("⭐ No mastered cards yet. Back to all cards"); }
   if(scr.cur==null){ scr.n=(scr.n||0)+1; scr.cur=pickCard(d,scr.last,scr.focus); scr.flipped=false; }
   const c=cardsOf(d)[scr.cur], m=masteredCount(d), nm=reviewList(d).length, nx=missedList(d).length;
   app.innerHTML = `${topbar(d,"Practice","practice")}
     <div class="meter"><div class="bar"><i style="width:${p.unlocked?m/p.unlocked*100:0}%"></i></div>
       <small>${m}/${p.unlocked} mastered in this set${scr.sessionStreak>1?` · <span class="flame">🔥</span> ${scr.sessionStreak}`:""}</small></div>
-    ${scr.focus||nm?`<div class="seg"><button data-f="all" class="${scr.focus?"":"on"}">🎯 All (${p.unlocked})</button><button data-f="review" class="${scr.focus==="review"?"on":""}">📝 To review (${nm})</button>${nx||scr.focus==="missed"?`<button data-f="missed" class="${scr.focus==="missed"?"on":""}">🥀 Missed (${nx})</button>`:""}</div>`:""}
+    ${scr.focus||nm||masteredList(d).length?`<div class="seg"><button data-f="all" class="${scr.focus?"":"on"}">🎯 All (${p.unlocked})</button><button data-f="review" class="${scr.focus==="review"?"on":""}">📝 To review (${nm})</button>${nx||scr.focus==="missed"?`<button data-f="missed" class="${scr.focus==="missed"?"on":""}">🥀 Missed (${nx})</button>`:""}${m||scr.focus==="mastered"?`<button data-f="mastered" class="${scr.focus==="mastered"?"on":""}">⭐ Mastered (${m})</button>`:""}</div>`:""}
     ${streakReady(d)?`<button class="btn orange streakgo" id="goStreak">🔥 All mastered! Start your Run →</button>`:""}
     <div id="stage">${cardHTML(c,"cardIn",scr.flipped)}</div><div id="actions"></div>${optionsPanel(d,"practice")}`;
   const gs=$("#goStreak"); if(gs) gs.onclick=()=>startStreak(d);
