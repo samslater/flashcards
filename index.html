@@ -2344,11 +2344,25 @@ function pickCard(d,avoid,focus){
   const due=(scr.retry||[]).filter(r=>r.at<=scr.n && r.i!==avoid && unl.includes(r.i)).sort((a,b)=>a.at-b.at)[0];
   const seen=i=>{ const k=Math.max(0,Math.min(3,unl.length-2)); scr.recent=k?[...(scr.recent||[]),i].slice(-k):[]; return i; };   // remember the last few cards so they don't come straight back
   if(due){ scr.retry=scr.retry.filter(r=>r!==due); return seen(due.i); }
-  if(!focus){   // 🎯 All: every unlocked card is fair game, new, still-learning and mastered alike
-    let f=unl.filter(i=>i!==avoid&&!(scr.recent||[]).includes(i));
-    if(!f.length) f=unl.filter(i=>i!==avoid);
-    if(!f.length) f=[avoid];
-    return seen(pick(f));
+  // among cards still being learned, brand-new ones are shown most (weight 4), then ones you last missed (2), then the rest (1)
+  const wt=i=>{ const c=P(d).cards[i]; return !c||!(c.ok||c.miss) ? 4 : c.lm ? 2 : 1; };
+  const wpick=f=>{ let r=Math.random()*f.reduce((t,i)=>t+wt(i),0); for(const i of f){ r-=wt(i); if(r<0) return i; } return f[f.length-1]; };
+  if(!focus){   // 🎯 All: 60% cards still being learned (new and missed ones lean first), 40% mastered cards, rotated so each comes round equally
+    const learnA=unl.filter(i=>!isMastered(d,i)), mastA=unl.filter(i=>isMastered(d,i)), rec=scr.recent||[];
+    const lf=learnA.filter(i=>i!==avoid);
+    if(mastA.length&&(!lf.length||Math.random()<.4)){
+      let q=(scr.mastQ||[]).filter(i=>mastA.includes(i));
+      if(!q.length){   // a fresh shuffled round of every mastered card; don't open it with one just shown
+        q=mastA.slice().sort(()=>Math.random()-.5);
+        const k=q.findIndex(i=>i!==avoid&&!rec.includes(i)); if(k>0) q.unshift(q.splice(k,1)[0]);
+      }
+      if(q.length>1&&q[0]===avoid) q.push(q.shift());
+      const i=q.shift(); scr.mastQ=q; return seen(i);
+    }
+    let f=learnA.filter(i=>i!==avoid&&!rec.includes(i));
+    if(!f.length) f=learnA.filter(i=>i!==avoid);
+    if(!f.length) f=learnA.length?learnA:[avoid];
+    return seen(wpick(f));
   }
   const learn=unl.filter(i=>!isMastered(d,i)), mast=unl.filter(i=>isMastered(d,i));
   let pool = learn.length && (!mast.length || Math.random()<.9) ? learn : (mast.length?mast:learn);   // 9 in 10 cards come from what you haven't mastered
@@ -2357,12 +2371,7 @@ function pickCard(d,avoid,focus){
   if(!f.length && pool===learn && avoid!=null && !C(d,avoid).lm) f=[avoid];
   if(!f.length) f=unl.filter(i=>i!==avoid);
   if(!f.length) f=[avoid];
-  if(pool!==learn) return pick(f);
-  // among cards still being learned, brand-new ones are shown most (weight 4), then ones you last missed (2), then the rest (1)
-  const wt=i=>{ const c=P(d).cards[i]; return !c||!(c.ok||c.miss) ? 4 : c.lm ? 2 : 1; };
-  let r=Math.random()*f.reduce((t,i)=>t+wt(i),0);
-  for(const i of f){ r-=wt(i); if(r<0) return i; }
-  return f[f.length-1];
+  return pool===learn?wpick(f):pick(f);
 }
 // "To review" = every unlocked card that isn't mastered yet (new, missed or still growing)
 // "Missed" = unlocked cards whose most recent answer, in ANY mode, was a miss (c.lm)
