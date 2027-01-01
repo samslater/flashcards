@@ -2343,11 +2343,11 @@ function renderListen(){
 function pickCard(d,avoid,focus){
   const p=P(d), unl=focus==="missed" ? missedList(d) : focus==="mastered" ? masteredList(d) : focus ? reviewList(d) : liveCards(d).slice(0,p.unlocked).map(c=>c.i);
   // a card you just missed comes back after ~3 other cards
-  const due=(scr.retry||[]).filter(r=>r.at<=scr.n && r.i!==avoid && unl.includes(r.i)).sort((a,b)=>a.at-b.at)[0];
+  const due=scr.n-(scr.lastRetry||-9)>=3 ? (scr.retry||[]).filter(r=>r.at<=scr.n && r.i!==avoid && unl.includes(r.i)).sort((a,b)=>a.at-b.at)[0] : null;   // and never more than one retry in any three cards
   const seen=i=>{ const k=Math.max(0,Math.min(3,unl.length-2)); scr.recent=k?[...(scr.recent||[]),i].slice(-k):[]; return i; };   // remember the last few cards so they don't come straight back
-  if(due){ scr.retry=scr.retry.filter(r=>r!==due); return seen(due.i); }
+  if(due){ scr.retry=scr.retry.filter(r=>r!==due); scr.lastRetry=scr.n; return seen(due.i); }
   // among cards still being learned, brand-new ones are shown most (weight 4), then ones you last missed (2), then the rest (1)
-  const wt=i=>{ const c=P(d).cards[i]; return !c||!(c.ok||c.miss) ? 4 : c.lm ? 2 : 1; };
+  const wt=i=>{ const c=P(d).cards[i]; return !c||!(c.ok||c.miss) ? 4 : c.lm ? 1.5 : 1; };
   const wpick=f=>{ let r=Math.random()*f.reduce((t,i)=>t+wt(i),0); for(const i of f){ r-=wt(i); if(r<0) return i; } return f[f.length-1]; };
   const nextMastered=(mastA,avoid,rec)=>{   // mastered cards take turns: a shuffled round of all of them, each once
     let q=(scr.mastQ||[]).filter(i=>mastA.includes(i));
@@ -2419,7 +2419,9 @@ function practiceAnswer(ok){
   if(scr.busy||!scr.flipped) return; scr.busy=true;
   const d=deckById(scr.deckId), c=C(d,scr.cur), was=c.s>=state.settings.mastery;
   c.lm=!ok;
-  scr.retry=(scr.retry||[]).filter(r=>r.i!==scr.cur); if(!ok) scr.retry.push({i:scr.cur,at:(scr.n||0)+4});
+  scr.retry=(scr.retry||[]).filter(r=>r.i!==scr.cur);
+  const mk=scr.mk||(scr.mk={}); mk[scr.cur]=ok?0:(mk[scr.cur]||0)+1;
+  if(!ok) scr.retry.push({i:scr.cur,at:(scr.n||0)+Math.min(10,1+3*mk[scr.cur])});   // a miss comes back after about 4 cards, then 7, then 10, so one stubborn card can't take over
   if(ok){ c.s++; c.ok++; scr.sessionStreak=(scr.sessionStreak||0)+1; } else { c.s=0; c.miss++; scr.sessionStreak=0; }
   const nowM=c.s>=state.settings.mastery, msg=checkProgress(d);
   $(".card3d").classList.add(ok?"pop":"shake"); sfx(ok?"good":"bad");
