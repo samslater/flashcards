@@ -1720,7 +1720,7 @@ const MODE_INFO = {
   practice: {emoji:"🎯", name:"Practice", short:()=>`Cards come up in random order. Get one right ${state.settings.mastery} times in a row to master it.`,
     long:()=>`<p>This is how you <b>master cards</b> — and how new cards unlock.</p>
       <ol><li>A card appears. Try to remember the answer first.</li><li>Tap the card to flip it.</li><li>Tap <b>✅ Got it</b> or <b>❌ Missed</b> honestly.</li></ol>
-      <ul><li><b>🎤 Answer by voice</b> (Chrome works best) makes it hands-free. It reads the question, you say the answer, and if it matches it marks you ✅ and moves on. To flip instead, say “answer” (or “ready”, “okay”, “next”, “I don't know”) or tap the card. It then reads the answer and listens for “yes” or “no”. Japanese cards use Japanese commands (こたえ, はい, いいえ). Everything else is under <b>⚙️ Options</b> below the card: what to read aloud, speed, voice, sounds, and whether to check your spoken answer. Options are saved for each deck. It needs the microphone and an internet connection.</li><li>If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>The switch at the top: <b>🎯 All</b> mixes cards you're still learning with mastered ones (40% mastered by default; change it with <b>Mix in mastered cards</b> in ⚙️ Options). Mastered cards take turns so each comes round equally. <b>⭐ Mastered</b> practices only cards you've already mastered, with no new ones. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
+      <ul><li><b>🎤 Answer by voice</b> (Chrome works best) makes it hands-free. It reads the question, you say the answer, and if it matches it marks you ✅ and moves on. To flip instead, say “answer” (or “ready”, “okay”, “next”, “I don't know”) or tap the card. It then reads the answer and listens for “yes” or “no”. Japanese cards use Japanese commands (こたえ, はい, いいえ). Everything else is under <b>⚙️ Options</b> below the card: what to read aloud, speed, voice, sounds, and whether to check your spoken answer. Options are saved for each deck. It needs the microphone and an internet connection.</li><li>If you flip first, you can still say the answer after hearing it: it tells you that you matched, but the card counts as missed.</li><li>A card is <b>mastered ⭐</b> after <b>${state.settings.mastery} right in a row</b>. A miss resets that card.</li><li>You only see your current small set (${state.settings.batch} new cards at a time). Master them all and the next ${state.settings.batch} unlock 🔓.</li><li>The switch at the top: <b>🎯 All</b> mixes cards you're still learning with mastered ones (<b>Auto</b> by default, so no card is shown much more than the others; set your own split with <b>Mix in mastered cards</b> in ⚙️ Options). Mastered cards take turns so each comes round equally. <b>⭐ Mastered</b> practices only cards you've already mastered, with no new ones. <b>📝 To review</b> is every unlocked card you haven't mastered yet, with no mastered ones mixed in. <b>🥀 Missed</b> is only the cards whose last answer was ❌ (a miss in any mode counts), and a card leaves it when you next get it right. When a list runs out it moves you to the next one down.</li></ul>`},
   picker: {emoji:"🧺", name:"Pick cards", short:()=>"Scroll the whole list and choose which cards are in your deck.",
     long:()=>`<p>You decide <b>exactly which cards you study</b>.</p>
       <ul><li><b>➕ Add</b> puts a card in your deck (on a pick-first deck it starts the card's journey; on other decks every card is already in).</li><li><b>📚 Shelve</b> sets a card aside. It's not deleted, and you can bring it back from the Shelf at any time.</li><li>Tap a button again to undo it. <b>➕ Add all shown</b> and <b>📚 Shelve all shown</b> act on whatever the current search and filters are showing, so you can add everything at once, or shelve a whole filtered group.</li><li>Use the search box and the filters (To look at, In deck, Shelf, All) to find things fast. Your choices save as you go, so you can stop and come back.</li><li>Cards unlock ${state.settings.batch} at a time. On pick-first decks they follow the order you added them.</li><li>When you're done, <b>💾 Save &amp; load</b> (deck screen or ⚙️ Settings) gives you one file that includes your shelf. Send it to Claude and it can tidy the deck and avoid your shelved cards when making new ones.</li><li>Shelving isn't available on ordered decks, because the whole sequence is needed.</li></ul>`},
@@ -2156,7 +2156,7 @@ function optsBody(d,scrn){
     h+=orow(plain?"Pause between":"Think time",plain?osel("gap",LISTEN_GAP.map(v=>[v,v+" s"]),listenGap()):osel("think",LISTEN_THINK.map(v=>[v,v+" s"]),listenThink()));
     h+=orow("Loop",onOff("loop",ds("listenLoop")));
   } else {
-    if(scrn==="practice") h+=orow("Mix in mastered cards",osel("mix",[0,10,20,30,40,50,60,70,80,90,100].map(v=>[v,`${v}% mastered · ${100-v}% review`]),ds("mix")===undefined?40:ds("mix")),"In 🎯 All. 100% = only mastered cards, 0% = only cards to review",true);
+    if(scrn==="practice") h+=orow("Mix in mastered cards",osel("mix",[["auto","Auto (fair mix)"],...[0,10,20,30,40,50,60,70,80,90,100].map(v=>[v,`${v}% mastered · ${100-v}% review`])],ds("mix")===undefined?"auto":ds("mix")),"In 🎯 All. Auto keeps every card about equally likely, leaning a little to cards to review. 100% = only mastered cards",true);
     h+=orow("Read the question aloud",onOff("rdFront",autoSide(d,curSay,"front")));
     h+=orow("Read the answer aloud",onOff("rdBack",autoSide(d,curSay,"back")));
   }
@@ -2200,7 +2200,7 @@ function optsBind(scrn){
       case "rdBack": P(d).rdBack=val==="on"; save(); toast(val==="on"?"🔈 The answer will be read aloud":"The answer stays silent"); break;
       case "snd": setDs(vcScreen()?"cues":"sound",val==="on"); toast(val==="on"?"🔔 Sounds on":"🔕 Sounds off"); break;
       case "rate": setDs("listenRate",+val); if(vc.phase==="speak") vcStart(); else if(curSay&&!vcScreen()) autoSay(); break;
-      case "mix": setDs("mix",+val); toast(`🎯 All: ${val}% mastered, ${100-val}% review`); break;
+      case "mix": setDs("mix",val==="auto"?"auto":+val); toast(val==="auto"?"🎯 All: a fair mix of every card":`🎯 All: ${val}% mastered, ${100-val}% review`); break;
       case "think": setDs("listenThink",+val); break;
       case "gap": setDs("listenGap",+val); break;
       case "loop": setDs("listenLoop",val==="on"); break;
@@ -2358,11 +2358,12 @@ function pickCard(d,avoid,focus){
     if(q.length>1&&q[0]===avoid) q.push(q.shift());
     const i=q.shift(); scr.mastQ=q; return i;
   };
+  const mixShare=(nl,nm)=>{ const v=ds("mix"); return (v===undefined||v==="auto") ? Math.min(.4,nm/(nm+1.5*nl)) : v/100; };   // Auto: each card about equally likely, review cards a bit more. Never shows a handful of mastered cards over and over
   if(focus==="mastered") return seen(nextMastered(unl,avoid,scr.recent||[]));   // ⭐ Mastered: only cards you've already mastered, no new ones
   if(!focus){   // 🎯 All: by default 60% cards still being learned (new and missed ones lean first), 40% mastered, which take turns (the mix is a setting)
     const learnA=unl.filter(i=>!isMastered(d,i)), mastA=unl.filter(i=>isMastered(d,i)), rec=scr.recent||[];
     const lf=learnA.filter(i=>i!==avoid);
-    if(mastA.length&&(!lf.length||Math.random()<(ds("mix")===undefined?40:ds("mix"))/100)){
+    if(mastA.length&&(!lf.length||Math.random()<mixShare(learnA.length,mastA.length))){
       return seen(nextMastered(mastA,avoid,rec));
     }
     let f=learnA.filter(i=>i!==avoid&&!rec.includes(i));
